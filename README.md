@@ -1,5 +1,11 @@
 # Operace Sardinka • Tajná akademie
 
+## Hra na tabletu
+
+[Otevřít Tajnou akademii na Sites](https://tajna-akademie.soukupvaclav.chatgpt.site) nebo naskenovat [QR kód](Tajna-akademie-QR.png). Web je veřejný, bez přihlášení. Pro pokračování používej stejný prohlížeč na stejném zařízení. Pro přenos již uložených výsledků poslouží záloha v rodičovské části.
+
+Samostatný publikační adresář je `.sites/tajna-akademie`. Při další aktualizaci zachovej identitu v `.openai/hosting.json`. V adresáři `dist` na Sites má být pouze sestavená hra, bez uživatelských záloh. Původní Operace Sardinka má vlastní web.
+
 ## První spuštění
 
 Na počítači otevři `dist/index.html` v prohlížeči. Pokud používáš balíček ZIP, nejdřív rozbal celý archiv a pak otevři `index.html`. Pro další hraní používej stejný prohlížeč, stejnou adresu a stejné umístění souborů. Herní data jsou místní. Webová adresa a soubor na disku mají oddělená úložiště.
