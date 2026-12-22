@@ -1,9 +1,9 @@
 import React,{useState,useEffect,useRef} from 'react'
 import {Pause,Play,ArrowRight,SpeakerHigh,Lightbulb,Check,House,Star,FloppyDisk} from '@phosphor-icons/react'
-import {lessons,englishIntro} from './content'
+import {lessons,englishIntro,finishPrompt} from './content'
 import {englishHelp} from './questions'
 import {freshTask,roundComplete,roundLabel,pairs} from './tasks'
-import {duration,tick,subject,segment,difficulty,names,record,finish} from './progress'
+import {duration,tick,needsAnswer,subject,segment,difficulty,names,record,finish} from './progress'
 import {clock,Sound,Pop,Sprite,Fish,steps} from './ui'
 import {WordList} from './family'
 import {escapeRound} from './escape'
@@ -110,7 +110,10 @@ function beginStep(k,f){
 function nextTask(k,f){
   silence()
   const c=k.current
-  if(subject(k)==='en'&&!c.minigame&&roundComplete(c)){
+  if(segment(k).left===1&&c.task?.solved){
+    tick(k)
+    window.scrollTo(0,0)
+  }else if(subject(k)==='en'&&!c.minigame&&roundComplete(c)){
     c.task=null
     c.minigame=pairs(k)
     if(f.sound&&k.grade===1)speak('Poslechni si jednu vysílačku a najdi její obrázek.')
@@ -124,6 +127,7 @@ export function Training({f,k,save,go,warning}){
   const [summary,setSummary]=useState(null)
   const c=k.current
   const id=c?subject(k):'done'
+  const waiting=needsAnswer(k)
   const active=useRef(Date.now())
   const stop=()=>{silence();pause(true)}
   useEffect(()=>{
@@ -141,16 +145,20 @@ export function Training({f,k,save,go,warning}){
     }
   },[])
   useEffect(()=>{
-    if(!c||paused||c.intro)return
+    if(!c||paused||c.intro||waiting)return
     active.current=Date.now()
     const timer=setInterval(()=>{
       if(document.hidden||Date.now()-active.current>75000){stop();return}
       tick(k)
       if(c.elapsed===duration){
         silence()
-        finish(k)
+        const completed=finish(k)
+        // Old releases could already have advanced an empty session into escape.
+        if(!completed)k.current=null
         setSummary(c)
-        if(f.sound)chime('win')
+        if(completed&&f.sound)chime('win')
+      }else if(needsAnswer(k)){
+        if(f.sound)speak(finishPrompt)
       }else if(c.intro){
         silence()
         if(f.sound)chime('win')
@@ -159,13 +167,14 @@ export function Training({f,k,save,go,warning}){
       save()
     },1000)
     return ()=>clearInterval(timer)
-  },[paused,!!c?.intro,id])
+  },[paused,!!c?.intro,id,waiting])
   if(summary)return <main className="wrap training">
     <div className="gameBox victory">
-      <h1>Mise splněna!</h1>
+      <h1>{summary.total?'Mise splněna!':'Čas vypršel'}</h1>
       <h2>{lessons[summary.lesson].title}</h2>
       <p>Za 30 minut máš za sebou {summary.total} úkolů, z toho {summary.right} bez pomoci.</p>
-      <h2><Star weight="fill"/> +50 XP za misi <Fish/> {summary.fish} celkem</h2>
+      {summary.total?<h2><Star weight="fill"/> +50 XP za misi <Fish/> {summary.fish} celkem</h2>:
+        <p>Bez vyřešeného úkolu se mise nepočítá. Na mapě ji můžeš zkusit znovu.</p>}
       <div className="actions"><button className="primary" onClick={()=>go('base')}><House/>Do iglú</button>
         <button className="secondary" onClick={()=>go('home')}>Mapa misí</button></div>
     </div>
@@ -186,6 +195,9 @@ export function Training({f,k,save,go,warning}){
         </div>
       })}
     </div>
+    {waiting&&!c.intro&&<div className="lastTask" role="status">{finishPrompt}
+      <button className="inlineVoice" aria-label="Přečíst upozornění" onClick={()=>{f.sound=true;save();speak(finishPrompt)}}><SpeakerHigh/></button>
+    </div>}
     {c.intro?<Intro {...{k,f,save}} begin={()=>{beginStep(k,f);save()}}/>:
       id==='escape'?<Escape {...{k,f,save,paused}}/>:
       c.minigame?<Memory {...{k,f,save}} next={()=>{nextTask(k,f);save()}}/>:

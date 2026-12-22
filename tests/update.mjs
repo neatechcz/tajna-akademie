@@ -10,6 +10,7 @@ import {storageKey} from '../src/storage.js'
 // Serve successive releases at the same origin. OLD_DIST can be an actual pre-worker release.
 const dist=process.env.DIST||'dist'
 const old=process.env.OLD_DIST||dist
+const activeWorker=process.env.ACTIVE_SW==='1'
 const build=readFileSync(join(dist,'index.html'),'utf8').match(/akademie-build" content="(.*?)"/)[1]
 let release='legacy'
 const types={'.html':'text/html','.js':'application/javascript','.css':'text/css','.png':'image/png','.mp3':'audio/mpeg','.webmanifest':'application/manifest+json'}
@@ -21,7 +22,9 @@ const server=createServer((req,res)=>{
   try {
     let bytes=readFileSync(join(release==='legacy'?old:dist,path))
     if(path.endsWith('.html')||path==='sw.js'){
-      if(release==='legacy')bytes=bytes.toString().replace(/<meta name="akademie-build"[^>]+>/,'')
+      if(release==='legacy') {
+        if(!activeWorker)bytes=bytes.toString().replace(/<meta name="akademie-build"[^>]+>/,'')
+      }
       else if(release==='broken'&&path==='index.html')return res.writeHead(503).end()
       else bytes=bytes.toString().replaceAll(build,release)
     }
@@ -35,7 +38,7 @@ const url='http://127.0.0.1:'+server.address().port+'/'
 const browser=process.env.WEBKIT?await webkit.launch():await chromium.launch({channel:'chrome'})
 const ctx=await browser.newContext({isMobile:true,hasTouch:true,viewport:{width:820,height:1180}})
 ctx.setDefaultTimeout(12000)
-const page=await ctx.newPage()
+let page=await ctx.newPage()
 const errors=[]
 ctx.on('page',p=>p.on('pageerror',e=>errors.push(e.message)))
 page.on('pageerror',e=>errors.push(e.message))
@@ -67,6 +70,12 @@ const verifyAudio=async p=>{
 try {
   await page.goto(url)
   await page.waitForLoadState("networkidle")
+  const previous=await page.locator('meta[name=akademie-build]').count()
+    ? await page.locator('meta[name=akademie-build]').getAttribute('content') : null
+  if(activeWorker){
+    assert.ok(previous&&previous!==build,'ACTIVE_SW=1 requires OLD_DIST with another active build')
+    await page.waitForFunction(()=>!!navigator.serviceWorker.controller,null,{timeout:30000})
+  }
   await click('Změnit agenta')
   await page.locator('.chooseAgent').last().tap()
   await click('Spustit misi')
@@ -85,7 +94,16 @@ try {
   assert.ok((await kid()).xp>0)
   assert.ok(JSON.parse(original).kids[1].current.task)
   release=build
-  await page.reload()
+  if(activeWorker){
+    assert.equal(await update(),'installed')
+    assert.equal(await page.locator('meta[name=akademie-build]').getAttribute('content'),previous)
+    assert.equal(await raw(page),original)
+    await page.close()
+    page=await ctx.newPage()
+    await page.goto(url)
+    assert.equal(await page.locator('meta[name=akademie-build]').getAttribute('content'),build)
+    console.log('Real active release upgraded',previous,'to',build)
+  }else await page.reload()
   await page.waitForFunction(()=>!!navigator.serviceWorker.controller,null,{timeout:30000})
   assert.equal(await raw(page),original)
   assert.equal(await page.evaluate(k=>localStorage.getItem(k+'.before-update'),storageKey),original)

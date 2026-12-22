@@ -11,7 +11,10 @@
     "smoke": "node tests/smoke.mjs && node tests/session.mjs && node tests/duo.mjs && node tests/tabs.mjs && node tests/backup.mjs && node tests/layout.mjs",
     "test:update": "node tests/update.mjs",
     "voices": "node scripts/voice.mjs",
-    "test:hints": "node tests/hints.mjs"
+    "test:hints": "node tests/hints.mjs",
+    "test:boundary": "node tests/boundary.mjs",
+    "test:campaign": "node tests/campaign.mjs",
+    "test:content": "node tests/content-audit.mjs"
   },
   "dependencies": {
     "@fontsource-variable/nunito": "^5.3.1",

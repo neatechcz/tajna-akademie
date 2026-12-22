@@ -1,44 +1,81 @@
-import {duration, subjects,subject} from './progress.js'
+import {duration,subjects,subject} from './progress.js'
 import {lessons} from './content.js'
 
 const check=v=>{if(!v)throw Error('Neplatný soubor zálohy')}
 const integer=n=>Number.isSafeInteger(n)&&n>=0
 const lesson=n=>integer(n)&&n<lessons.length
-function checkSession(c){
+const word=(l,en)=>lessons[l].words.some(w=>w.en===en)
+const text=s=>typeof s==='string'&&s.trim().length>0
+const position=(i,n)=>integer(i)&&i<n
+const unique=arr=>Array.isArray(arr)&&new Set(arr).size===arr.length
+
+function checkRef(ref,s,grade){
+  check(subjects.includes(s)&&ref.subject===s&&ref.grade===grade)
+  check(lesson(ref.lesson)&&integer(ref.index)&&integer(ref.seed)&&[1,2,3].includes(ref.level))
+  if(ref.reviewWord!=null)check(s==='en'&&word(ref.lesson,ref.reviewWord))
+}
+
+function checkMemory(m){
+  check(Array.isArray(m.words)&&m.words.length===4)
+  check(m.words.every(w=>text(w.en)&&text(w.emoji)))
+  check(unique(m.words.map(w=>w.en))&&unique(m.words.map(w=>w.emoji)))
+  check(unique(m.order)&&m.order.length===4&&m.order.every(i=>position(i,4)))
+  check(unique(m.solved)&&m.solved.every(i=>position(i,4)))
+  for(const i of [m.selected,m.miss])if(i!=null)check(position(i,4)&&!m.solved.includes(i))
+}
+
+function checkSession(c,grade){
   check(lesson(c.lesson)&&integer(c.elapsed)&&c.elapsed<duration&&integer(c.seed))
-  check(c.parts.length>=2&&c.parts.at(-1).id==='escape'&&c.parts.at(-1).seconds===180)
+  check(typeof c.intro==='boolean'&&Array.isArray(c.parts)&&c.parts.length>=2)
+  check(c.parts.at(-1).id==='escape'&&c.parts.at(-1).seconds===180)
+  check(unique(c.parts.map(p=>p.id)))
   check(c.parts.slice(0,-1).every(p=>subjects.includes(p.id)&&integer(p.seconds)&&p.seconds>0))
   check(c.parts.reduce((n,p)=>n+p.seconds,0)===duration)
   check(subjects.every(s=>integer(c.counts[s]))&&[c.total,c.right,c.fish].every(integer))
+  if(c.fresh!=null)check(subjects.every(s=>integer(c.fresh[s])&&c.fresh[s]<=c.counts[s]))
   if(c.intro)return
   const s=subject({current:c})
   const m=c.minigame
-  if(s==='escape')check(integer(m.player)&&m.player<35&&integer(m.round)&&integer(m.turn))
+  if(s==='escape')check(position(m.player,35)&&integer(m.round)&&integer(m.turn))
   else if(m) {
-    check(s==='en'&&Array.isArray(m.solved)&&m.order.length===4&&m.words.length===4)
-    check(m.order.every(i=>typeof m.words[i].en==='string'&&typeof m.words[i].emoji==='string'))
+    check(s==='en')
+    checkMemory(m)
   }else{
-    const {q,ref,tried}=c.task
-    check(s===ref.subject&&lesson(ref.lesson)&&Array.isArray(tried)&&integer(q.correct)&&q.correct<q.choices.length)
-    check(q.choices.every(v=>typeof v==='string'))
-    check([q.prompt,q.explain,q.skill,q.hint].every(v=>typeof v==='string'))
-    check(!q.text||typeof q.text==='string')
+    const {q,ref,tried,solved}=c.task
+    checkRef(ref,s,grade)
+    check(unique(q.choices)&&q.choices.length>=3&&q.choices.every(text)&&position(q.correct,q.choices.length))
+    // An incorrect attempt disables a button. It must never disable the right one.
+    check(unique(tried)&&tried.every(i=>position(i,q.choices.length)&&i!==q.correct))
+    check(solved==null||typeof solved==='boolean')
+    check([q.prompt,q.explain,q.skill,q.hint].every(text))
+    check(q.text==null||text(q.text))
+    check(q.example==null||text(q.example))
+    if(s==='en')check(text(q.audio)&&word(ref.lesson,q.word))
   }
 }
-export function parseBackup(text){
-  const f=JSON.parse(text)
+
+export function parseBackup(raw){
+  const f=JSON.parse(raw)
   check(f?.version===1&&[0,1].includes(f.active)&&typeof f.sound==='boolean'&&Array.isArray(f.decor))
   check(Array.isArray(f.kids)&&f.kids.length===2)
   f.kids.forEach((k,i)=>{
-    check(k.grade===(i?3:1)&&typeof k.name==='string'&&k.name.length<=20&&integer(k.xp)&&integer(k.fish))
+    check(k.grade===(i?3:1)&&text(k.name)&&k.name.length<=20&&integer(k.xp)&&integer(k.fish))
     check(k.assigned===null||lesson(k.assigned))
-    check(subjects.some(s=>k.enabled[s])&&subjects.every(s=>[1,2,3].includes(k.auto[s])&&[0,1,2,3].includes(k.manual[s])&&Number.isInteger(k.runs[s])))
+    check(subjects.some(s=>k.enabled[s])&&subjects.every(s=>typeof k.enabled[s]==='boolean'&&[1,2,3].includes(k.auto[s])&&[0,1,2,3].includes(k.manual[s])&&Number.isInteger(k.runs[s])))
     check(Array.isArray(k.history)&&k.history.every(d=>['day','seconds','total','right','completed','newWords'].every(key=>integer(d[key]))))
-    check(Array.isArray(k.pending)&&k.pending.every(p=>subjects.includes(p.subject)&&lesson(p.ref.lesson)&&integer(p.ref.index)&&[1,2,3].includes(p.ref.level)))
+    check(Array.isArray(k.pending))
+    for(const p of k.pending){
+      checkRef(p.ref,p.subject,k.grade)
+      check(integer(p.due)&&integer(p.after)&&text(p.key))
+      if(p.subject==='en')check(word(p.ref.lesson,p.word)&&p.key===p.word)
+    }
     check(Object.values(k.done).every(integer))
     check([k.words,k.skills].every(group=>Object.values(group).every(v=>integer(v.total)&&integer(v.right))))
-    if(k.current)checkSession(k.current)
-    for(const c of Object.values(k.saved))checkSession(c)
+    if(k.current)checkSession(k.current,k.grade)
+    for(const [key,c] of Object.entries(k.saved)){
+      check(c.lesson.toString()===key)
+      checkSession(c,k.grade)
+    }
   })
   return f
 }

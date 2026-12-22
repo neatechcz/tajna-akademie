@@ -10,7 +10,11 @@ export function freshTask(k){
   const canReview=s==='en'
     ? index>=lessons[c.lesson].words.length && count%6===0
     : count>=3 && count%3===0
-  const old=canReview?review(k,Date.now(),item=>s!=='en'||item.ref.lesson!==c.lesson):null
+  // Keep the exact calculation/story for later instead of silently changing its
+  // numbers or reading level when a child is currently practising an easier skill.
+  const old=canReview?review(k,Date.now(),item=>s==='en'
+    ? item.ref.lesson!==c.lesson
+    : item.ref.level===level(k,s)):null
   const ref=old ? {...old.ref} : {grade:k.grade,seed:c.seed,lesson:c.lesson,subject:s,level:level(k,s),index}
   if(old&&s==='en'){
     ref.level=level(k,s)

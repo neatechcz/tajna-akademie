@@ -129,3 +129,56 @@ export const englishIntro={
   1:'Klepni na obrázky a poslechni si slovíčka. Ve hře budeš vybírat obrázky podle hlasu.',
   3:'Poslechni si slovíčka. Pak budeš vybírat obrázky, hledat překlady a poznávat anglická slova.'
 }
+
+// A second dispatch after the first three questions stays inside the same mission.
+export const followUps=[
+  {
+    text:'Zatímco se tuleň dívá k chatě, Ema otevře truhlu. Uvnitř leží modrý klíč a šála. Klíč dá Otovi, šálu si nechá.',
+    tasks:[
+      ['Kdo otevře truhlu?','Ema','Ota','tuleň','Podívej se na konec první věty.','Truhlu otevře Ema.'],
+      ['Co dostane Ota?','klíč','šálu','truhlu','Co dala Ema Otovi?','Ema dá Otovi modrý klíč.'],
+      ['Komu zůstane šála?','Emě','Otovi','tuleňovi','Co si Ema nechala pro sebe?','Ema předala klíč a šálu si nechala.']
+    ]
+  },
+  {
+    text:'V košíku na trhu leží mapa stočená do ruličky. Na jedné straně je obrázek skladu. Na druhé straně je číslo sedm.',
+    tasks:[
+      ['Jaký obrázek je na mapě?','sklad','loď','maják','Čti druhou větu.','Na mapě je obrázek skladu.'],
+      ['Jaké číslo je na druhé straně?','sedm','šest','osm','Hledej číslo v poslední větě.','Na druhé straně je číslo sedm.'],
+      ['Kde ležela stočená mapa?','v košíku','v bedně','ve skladu','Vrať se k první větě.','Mapa leží v košíku na trhu.']
+    ]
+  },
+  {
+    text:'V trezoru ve skladu je lodní deník. Na poslední stránce stojí, že loď odplula v pátek. Domů se měla vrátit v neděli.',
+    tasks:[
+      ['Co je v trezoru?','lodní deník','mapa','zvonek','Stačí první věta.','V trezoru je lodní deník.'],
+      ['Kdy loď odplula?','v pátek','v sobotu','v neděli','Hledej slovo „odplula“.','Loď odplula v pátek.'],
+      ['Kdy se měla loď vrátit?','v neděli','v pátek','v pondělí','Čti poslední větu.','Návrat byl v plánu na neděli.']
+    ]
+  },
+  {
+    text:'Delfín najde u lodi prázdný člun. Ve vodě plave červená vesta. Velryba ji vytáhne na břeh.',
+    tasks:[
+      ['Kdo objeví člun?','delfín','velryba','krab','Kdo je v první větě?','Člun najde delfín.'],
+      ['Jakou barvu má vesta?','červenou','modrou','zelenou','Najdi slovo před slovem „vesta“.','Ve vodě plave červená vesta.'],
+      ['Co velryba vytáhne na břeh?','vestu','loď','člun','Ke které věci odkazuje slovo „ji“?','Slovo „ji“ označuje vestu.']
+    ]
+  },
+  {
+    text:'Strážce majáku nejdřív vymění žárovku. Potom rozsvítí modré světlo. Teprve pak dá kapitán pokyn k odjezdu.',
+    tasks:[
+      ['Co vymění strážce?','žárovku','dveře','hodiny','Stačí první věta.','Strážce vymění žárovku.'],
+      ['Jakou barvou se maják rozsvítí?','modrou','žlutou','červenou','Čti druhou větu.','Strážce rozsvítí modré světlo.'],
+      ['Kdo dá pokyn k odjezdu?','kapitán','strážce','námořník','Čti poslední větu.','Po rozsvícení dá kapitán pokyn k odjezdu.']
+    ]
+  },
+  {
+    text:'Po vyslovení hesla se dveře otevřou. Slon odnese zlatou sardinku k iglú. Tam ji předá myši, která ji schová pod polštář.',
+    tasks:[
+      ['Co otevře dveře?','heslo','klíč','zvonek','Stačí první věta.','Dveře se otevřou po vyslovení hesla.'],
+      ['Kdo přinese sardinku k iglú?','slon','myš','tygr','Čti druhou větu.','Slon odnese sardinku k iglú.'],
+      ['Kde je nakonec sardinka?','pod polštářem','za dveřmi','v bedně','Čti poslední větu.','Myš schová sardinku pod polštář.']
+    ]
+  }
+]
+export const finishPrompt='Čas stojí. Dokonči úkol, klidně s nápovědou.'

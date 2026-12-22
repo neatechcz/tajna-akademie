@@ -119,3 +119,5 @@
   .questionText.short{font-size:clamp(23px,6.6vw,34px);overflow-wrap:anywhere}
   .taskTitle>.taskAgent{gap:7px}
 }
+
+.lastTask{border-radius:16px;background:#193952;color:var(--mint);padding:10px 16px;text-align:center;margin:0 0 14px;font-weight:850}

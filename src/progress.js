@@ -72,8 +72,15 @@ export function week(k,now=Date.now()){
   for(const d of k.history) if(d.day>=cutoff) for(const key in sum) sum[key]+=d[key]
   return sum
 }
+// Preserve the current question at the boundary, including through a reload.
+// At 00:01 the last second is released by any solved task, even with help.
+export function needsAnswer(k){
+  if(!k.current)return false
+  const part=segment(k)
+  return part.left===1&&subjects.includes(part.id)&&k.current.counts[part.id]===0
+}
 export function tick(k){
-  if(!k.current || k.current.elapsed>=duration)return
+  if(!k.current || k.current.elapsed>=duration || needsAnswer(k))return
   const before=subject(k)
   k.current.elapsed++
   daily(k).seconds++
@@ -133,7 +140,7 @@ export function review(k,now=Date.now(),eligible=()=>true){
 }
 export function finish(k){
   const c=k.current
-  if(!c||c.elapsed<duration)return false
+  if(!c||c.elapsed<duration||!c.total)return false
   k.done[c.lesson]=(k.done[c.lesson]||0)+1
   if(k.assigned===c.lesson) k.assigned=null
   daily(k).completed++

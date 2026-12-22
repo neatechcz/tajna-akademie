@@ -1,10 +1,10 @@
 import { audioLines, question } from '../src/questions.js'
-import { lessons, clues, englishIntro, dispatches } from '../src/content.js'
+import { lessons, clues, englishIntro, dispatches, followUps, finishPrompt } from '../src/content.js'
 import { execFileSync } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
 
 const english = new Set([...audioLines, 'First', 'Then', 'Where is', 'Find'])
-const czech = new Set([...Object.values(englishIntro),...dispatches.flatMap(d=>d.tasks.map(t=>t[4])),...Object.values(clues), ...lessons.map(l => l.title+'. '+l.intro),
+const czech = new Set([finishPrompt,...Object.values(englishIntro),...[...dispatches,...followUps].flatMap(d=>d.tasks.flatMap(t=>[t[0],t[4]])),...Object.values(clues), ...lessons.map(l => l.title+'. '+l.intro),
   'Poslechni si slovíčka. Potom podle hlasu vybereš správný obrázek.',
   'Spočítej zásoby a vyřeš číselné zámky. Když se zasekneš, použij žárovku.',
   'Přečti si zprávu a vyber odpověď. S pokyny ti pomůže reproduktor.',

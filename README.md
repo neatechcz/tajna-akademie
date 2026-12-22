@@ -13,7 +13,7 @@ Na počítači otevři `dist/index.html` v prohlížeči. Pokud používáš bal
 1. Klepnutím na tučňáka vlevo nahoře vybereš dítě. Červená čepice chodí do první třídy, Tyrkysová šála do třetí. V části **Pro rodiče** je můžeš přejmenovat. Záložky zde vybírají přehled dítěte. Tlačítko **Hrát jako** rovnou otevře jeho mapu.
 2. Vyber místo na mapě. Začni Ledovým molem. Tlačítko **Plán mise** ukáže časový rozpis.
 3. Na začátku angličtiny klepej na obrázky a poslechni si osm slovíček. **Začít trénink** spustí časomíru. Opakované přehrání zadání nemá vliv na hodnocení. Při zapnutém zvuku se nápověda u obou dětí sama přečte. Ikonou reproduktoru vedle ní si ji lze poslechnout znovu.
-4. Výprava trvá 30 aktivních minut. Angličtina zabere 12 minut, matematika 8, čtení 7 a závěrečný únik 3 minuty. Úvody k blokům, pauzy a čas na skryté kartě se nepočítají. Po 75 sekundách bez dotyku či klávesy se hra pozastaví. Pauzu lze stisknout i ručně.
+4. Výprava trvá 30 aktivních minut. Angličtina zabere 12 minut, matematika 8, čtení 7 a závěrečný únik 3 minuty. Úvody k blokům, pauzy a čas na skryté kartě se nepočítají. Po 75 sekundách bez dotyku či klávesy se hra pozastaví. Pauzu lze stisknout i ručně. Pokud v některém zapnutém předmětu ještě nemáš vyřešený úkol, čas se zastaví jednu sekundu před koncem bloku. Dokonči úkol klidně s nápovědou. Pak bude mise pokračovat.
 5. Úkol s nápovědou nebo po opravě má hodnotu 2 XP, samostatně vyřešený úkol 5 XP. Za každých pět úkolů dostaneš jednu sardinku, za dokončenou misi deset navíc. V iglú je můžeš utratit za společné vybavení. V **Deníku** najdeš odznaky a slovníček.
 6. V **Moje iglú** najdete také **Společnou přípravu**. Jeden tučňák si poslechne anglický pokyn, druhý vyřeší početní úlohu. Pak můžete hrát původní Operaci Sardinka ve dvou. Bonus nemění přehled školních výsledků.
 
@@ -21,7 +21,7 @@ Na počítači otevři `dist/index.html` v prohlížeči. Pokud používáš bal
 
 Aplikace doporučuje další nedokončenou misi. Zadaná mise má při výběru přednost. Dítě může na mapě zvolit i jinou a k zadané se vrátit. Změny skladby předmětů a priority platí pro nově rozehrané mise. Zapnuté předměty si rozdělí 27 minut, poslední tři minuty jsou vyhrazené pro hru.
 
-Každé dítě začíná ve všech třech předmětech na střední obtížnosti. Po pěti samostatných řešeních za sebou se obtížnost v daném předmětu zvýší, po dvou úkolech s pomocí v řadě se sníží. Ruční nastavení má přednost. První kolo angličtiny probere všech osm slovíček dané mise. Prvňák ukazuje na obrázky. Třeťák od začátku vybírá psaná slova a jejich významy, od střední obtížnosti také doplňuje písmena. Po každém kole následuje zvukové pexeso. V dalších kolech se slovíčka vracejí jiným způsobem. Anglické výrazy z jiných misí se mohou objevit nejdřív po dvanácti úkolech. Uvidíš u nich označení **Opakování** a název původní mise. Správně zodpovězená slova se plánují k opakování s odstupem 1, 3, 7 či 14 dní. Přehled četnosti úspěchů rozlišuje jednotlivé dovednosti.
+Každé dítě začíná ve všech třech předmětech na střední obtížnosti. Po pěti samostatných řešeních za sebou se obtížnost v daném předmětu zvýší, po dvou úkolech s pomocí v řadě se sníží. Ruční nastavení má přednost. Opakování v matematice a ve čtení počká, dokud obtížnost uložené otázky neodpovídá aktuální úrovni. První kolo angličtiny probere všech osm slovíček dané mise. Prvňák ukazuje na obrázky. Třeťák od začátku vybírá psaná slova a jejich významy, od střední obtížnosti také doplňuje písmena. Po každém kole následuje zvukové pexeso. V dalších kolech se slovíčka vracejí jiným způsobem. Anglické výrazy z jiných misí se mohou objevit nejdřív po dvanácti úkolech. Uvidíš u nich označení **Opakování** a název původní mise. Správně zodpovězená slova se plánují k opakování s odstupem 1, 3, 7 či 14 dní. Přehled četnosti úspěchů rozlišuje jednotlivé dovednosti.
 
 Údaje zůstávají ve vašem prohlížeči. Před vymazáním dat prohlížeče, přesunem souborů nebo změnou zařízení použij **Pro rodiče → Uložit zálohu**. Na druhém zařízení zvol **Načíst zálohu** a potvrď obnovení. Záloha nahrazuje oba profily. Nevytváří společný online účet ani automatickou synchronizaci. Rodičovská nastavení jsou přístupná bez PINu.
 
@@ -37,6 +37,7 @@ Oba profily, rozehrané úlohy, čas, odměny a iglú se ukládají do původní
 
 ## Údržba
 
+- [Audit hry a ověření oprav z 22. prosince 2026](docs/audit-2026-12-22.md)
 - [Jak připravit další učivo](docs/lekce.md)
 - [Zdroj ilustrací a zadání pro ImageGen](docs/ilustrace.md)
 
@@ -44,5 +45,10 @@ Použij Node.js 22. Po `npm ci` spustí `npm run dev` vývojový server. Příka
 
 Ověření přes `npm test` a po sestavení `npm run smoke` používá pro druhý příkaz místní Google Chrome. Zrychlená simulace v testu nahrazuje pouze časovač v testovacím prohlížeči. Produkční hra počítá normální sekundy.
 
-
 Před vydáním spusť i `npm run test:update` a `npm run test:hints`. Při nastavení `URL=http://127.0.0.1:4777/` prověří druhý test také místní kopie nahrávek bez připojení. Volitelně nastav `OLD_DIST` na adresář předchozího vydání. Test simuluje přechod obou profilů, výpadek sítě při aktualizaci, dvě souběžné karty, hraní bez internetu, přehrání dvou jazyků a obnovu poškozeného záznamu. Pro WebKit použij `WEBKIT=1` s nainstalovaným prohlížečem Playwright. Pro nasazení na Sites musí zůstat stejná adresa a kompletní výstup včetně `sw.js` a obou souborů `.pack`. Přesuneš-li web na jinou adresu, prohlížeč nebude mít přístup k původním výsledkům.
+
+Pro opakování rozšířeného auditu slouží následující příkazy.
+
+- `npm run test:content` ověří vzorek 216 000 zadání, rozvrhy, obtížnost a import záloh.
+- Při zapnutém náhledu na portu 4777 spusť `npm run test:boundary` a `npm run test:campaign`. První kontroluje přerušení, nečinnost, blok bez odpovědi a poškozenou zálohu. Druhý projde všech šest misí s každým profilem. Oba testy podporují `URL` a `WEBKIT=1` a pracují s novými profily prohlížeče.
+- Pro přechod mezi dvěma verzemi, které mají aktivní službu pro hraní bez internetu, použij `ACTIVE_SW=1 OLD_DIST=test-results/release-before-audit npm run test:update`. Před sestavením si do uvedeného adresáře ulož předchozí `dist`. Bez `ACTIVE_SW` se ověřuje i přechod ze staré verze bez této služby.

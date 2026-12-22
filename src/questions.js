@@ -1,4 +1,4 @@
-import { lessons, clues, beginnerWords, dispatches } from './content.js'
+import { lessons, clues, beginnerWords, dispatches, followUps } from './content.js'
 
 // A question can be reconstructed from its coordinates after an interrupted session.
 function randomFor(seed) {
@@ -82,7 +82,12 @@ function english({lesson,grade,level,index,seed,reviewWord},random){
   const picture=()=>choicesFor(w.emoji,img,level+2,random)
   if(mode==='pair'){
     const pos=words.indexOf(w)
-    const first=(round+slot+seed)%2===0
+    // Never use the last target as the second object of a new pair. Otherwise
+    // "first A, then B" can play twice with a different required answer.
+    const previous=index%words.length?order[index%words.length-1]:
+      round?englishDeck(lesson,seed,round-1).at(-1):null
+    const first=previous===words[(pos+1)%words.length]?false:
+      previous===words[(pos+words.length-1)%words.length]?true:(round+slot+seed)%2===0
     const a=first?w:words[(pos+words.length-1)%words.length]
     const b=first?words[(pos+1)%words.length]:w
     const extra=shuffled(img.filter(e=>e!==a.emoji&&e!==b.emoji),random).slice(0,level)
@@ -216,7 +221,10 @@ function arithmetic({grade, lesson, index, level}, random) {
 const agents = ['Ema','Ota','Tom','Eva','Ája','Pavel','Míla','Lída','Pepa','Míša']
 function firstReading({lesson,level,index,seed},random) {
   const block = Math.floor(index/beginnerWords.length)
-  const deck = shuffled(beginnerWords,randomFor(seed+lesson*157+block*131))
+  const firstDeck = shuffled(beginnerWords,randomFor(seed+lesson*157))
+  const half=Math.floor(firstDeck.length/2)
+  const mix=randomFor(seed+lesson*157+block*131)
+  const deck=block?[...shuffled(firstDeck.slice(0,half),mix),...shuffled(firstDeck.slice(half),mix)]:firstDeck
   const w = deck[index%deck.length]
   const count = level+2
   const type = (index+lesson)%5
@@ -242,7 +250,7 @@ function firstReading({lesson,level,index,seed},random) {
       explain:'Na obrázku je '+w.name+'.', ...choicesFor(w.name, deck.map(x=>x.name),count,random)}
   }
   const names = shuffled(agents,random)
-  const pair = shuffled([w,deck.find(x=>x!==w)],random)
+  const pair = level===3?shuffled([w,deck.find(x=>x!==w)],random):[w]
   const sentences = pair.map((x,i)=>names[i]+' maluje '+x.object+'.')
   const which = pair.indexOf(w)
   return {skill:'Krátké věty',text:sentences.slice(0,level===3?2:1).join(' ').toUpperCase(),
@@ -261,7 +269,7 @@ function reading({lesson,level,index},random) {
   const [here,there,far] = shuffled(locations,random)
   const slot = index%6
   if (slot===0) {
-    const story = dispatches[(lesson+Math.floor(index/18))%dispatches.length]
+    const story = (Math.floor(index/18)%2 ? followUps : dispatches)[lesson]
     const task = Math.floor(index/6)%3
     const [prompt,answer,x,y,hint,explain] = story.tasks[task]
     return {skill:'Porozumění příběhu',text:story.text,prompt,hint,explain,...choicesFor(answer,[x,y],3,random)}
