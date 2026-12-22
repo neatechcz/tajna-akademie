@@ -5,6 +5,7 @@ import {readFileSync} from 'node:fs'
 import {join,extname} from 'node:path'
 import {createHash} from 'node:crypto'
 import assert from 'node:assert/strict'
+import {englishHelp} from '../src/questions.js'
 import {storageKey} from '../src/storage.js'
 
 // Serve successive releases at the same origin. OLD_DIST can be an actual pre-worker release.
@@ -112,6 +113,8 @@ try {
   await click('Pokračovat')
   const task=(await kid()).current.task
   await page.locator('.choice').first().waitFor()
+  assert.equal(await page.locator('.feedback [lang=en]').innerText(),englishHelp(task.q,task.ref).hint)
+  assert.equal(await page.locator('.feedback .inlineVoice').count(),0)
   await page.evaluate(()=>window.sessionMarker='in progress')
   release='broken'
   assert.equal(await update(),'redundant')

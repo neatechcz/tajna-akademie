@@ -57,15 +57,43 @@ const activities={
   }
 }
 
-// Derive hints from the actual target, including questions saved by older releases.
-export function englishHelp(q){
-  if(q.skill==='Psaná angličtina'){
-    let length=1
-    while(length<q.word.length && q.choices.some(item=>item!==q.word&&item.startsWith(q.word.slice(0,length))))length++
-    return {hint:'Hledej slovo se stejným začátkem.',example:q.word.slice(0,length)+'…'}
+// Pick a different word from the answer. A missing letter is found by reading
+// the reference word, never by copying a completed version of the exercise.
+const letterWords={
+  a:'ant',b:'bus',c:'cup',d:'duck',e:'ear',f:'fan',g:'goat',h:'hand',i:'ink',
+  j:'jam',k:'kite',l:'lamp',m:'milk',n:'nest',o:'owl',p:'pen',q:'queen',r:'red',
+  s:'sock',t:'toy',u:'up',v:'van',w:'wind',x:'xylophone',y:'yes',z:'zoo'
+}
+const insideWords={
+  a:'bag',b:'cabin',c:'ice',d:'ladder',e:'bed',f:'loft',g:'bagel',h:'white',i:'pig',
+  j:'enjoy',k:'sky',l:'fly',m:'lemon',n:'ant',o:'fox',p:'spy',q:'equal',r:'arm',
+  s:'ask',t:'stop',u:'bus',v:'oven',w:'owl',x:'fox',y:'gym',z:'puzzle'
+}
+function letterHint(q,hard){
+  const letter=q.choices[q.correct]
+  const word=hard?insideWords[letter]:letterWords[letter]
+  const position=['first','second','third','fourth'][word.indexOf(letter)]
+  return 'Find the '+position+' letter in “'+word+'”.'
+}
+
+// Rebuild hints for old saves too. The saved choices, voice, score and timer stay intact.
+export function englishHelp(q,{grade=1,level=2}={},misses=0){
+  const tier=level-1+Number(grade===3)
+  const extra=misses>=2
+  if(q.skill==='Doplňování písmen'){
+    if(extra)return {hint:'Look at the start of “'+letterWords[q.choices[q.correct]]+'”. Which letter comes first?'}
+    return {hint:letterHint(q,level===3)}
   }
-  if(q.skill==='Doplňování písmen')return {hint:'Porovnej písmena s celým slovem.',example:q.word}
-  return {hint:clues[q.word]??q.hint}
+  const riddle=clues[q.word][extra?Math.abs(tier-1):tier]
+  if(q.skill==='Psaná angličtina'){
+    const help=extra?'Count '+q.word.length+' letters.':'Listen again. Check the first and last sounds.'
+    return {hint:riddle+' '+help}
+  }
+  if(q.skill==='Pořadí v angličtině'){
+    const first=q.audio.startsWith('First, the '+q.word+'.')
+    return {hint:(first?'Listen for the first one. ':'Listen for the second one. ')+riddle}
+  }
+  return {hint:riddle}
 }
 
 function english({lesson,grade,level,index,seed,reviewWord},random){
@@ -78,7 +106,7 @@ function english({lesson,grade,level,index,seed,reviewWord},random){
   const mode=activities[grade][level][(slot+round)%8]
   const img=words.map(other=>other.emoji)
   const base={word:w.en,audio:w.en,explain:'„'+w.en+'“ znamená '+w.cs+'.'}
-  const complete=task=>({...base,...task,...englishHelp({...base,...task})})
+  const complete=task=>({...base,...task,...englishHelp({...base,...task},{grade,level})})
   const picture=()=>choicesFor(w.emoji,img,level+2,random)
   if(mode==='pair'){
     const pos=words.indexOf(w)

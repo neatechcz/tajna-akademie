@@ -1,5 +1,5 @@
 // Explanations combine the original English pronunciation with Czech feedback.
-// Preserve whole clues (some have several sentences) instead of splitting at every period.
+// Keep each recorded explanation together, even across sentence breaks.
 export function narration(text,lang='cs-CZ',thenEnglish) {
   const parts=[]
   const add=(line,locale='cs-CZ')=>{if(line)parts.push({text:line,lang:locale})}

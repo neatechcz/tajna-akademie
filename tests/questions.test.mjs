@@ -83,9 +83,15 @@ test('reading instructions describe the requested role and never rely on gender 
   }
 })
 
-test('short oral clues for every new word',async()=>{
+test('four written riddles for every new word',async()=>{
   const {clues}=await import('../src/content.js')
-  for(const l of lessons) for(const {en} of l.words) assert.ok(clues[en],en)
+  for(const l of lessons) for(const {en} of l.words) {
+    assert.equal(new Set(clues[en]).size,4,en)
+    for(const text of clues[en]){
+      assert.ok(!text.toLowerCase().split(/[^a-z]+/).includes(en),text)
+      assert.ok(!/[á-ž]/i.test(text),text)
+    }
+  }
 })
 
 test('each mission includes a calculation tied to its own location or cargo', () => {

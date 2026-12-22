@@ -1,5 +1,5 @@
 import {createWorker} from './worker.mjs'
-import {readFileSync,writeFileSync,existsSync} from 'node:fs'
+import {readFileSync,writeFileSync,existsSync,readdirSync,unlinkSync} from 'node:fs'
 import {audioLines} from '../src/questions.js'
 const lines=JSON.parse(readFileSync('src/voice.json','utf8'))
 for(const text of audioLines) {
@@ -12,4 +12,10 @@ const html=readFileSync(path,'utf8').replace('type="module"','defer').replaceAll
 writeFileSync(path,html)
 const czech=JSON.parse(readFileSync('src/voice-cs.json','utf8'))
 for(const path of [...Object.values(czech),...Object.values(lines)])if(!existsSync('dist/'+path))throw Error('Missing recording: '+path)
+// The source tree retains legacy recordings for already published releases.
+// Only ship spoken material still used by this build in the current offline pack.
+const spoken=new Set(Object.values(czech))
+for(const file of readdirSync('dist/sounds/cs')){
+  if(file.endsWith('.mp3')&&!spoken.has('./sounds/cs/'+file))unlinkSync('dist/sounds/cs/'+file)
+}
 createWorker('dist')

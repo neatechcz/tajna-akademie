@@ -36,13 +36,13 @@ function Task({f,k,save,next}){
   const {q,ref,solved,tried,assisted}=task
   const read=(text,lang)=>{f.sound=true;save();speak(text,lang)}
   const lang=ref.subject==='en'
-  const {hint,example}=lang?englishHelp(q):q
-  const more=tried.length>=2
-  const feedback=solved?q.explain:more?'Správnou možnost jsem ti označil. '+q.explain:(tried.length?'Zkus to znovu. ':'')+hint
+  const {hint,example}=lang?englishHelp(q,ref,tried.length):q
+  const more=!lang&&tried.length>=2
+  const feedback=solved?q.explain:more?'Správnou možnost jsem ti označil. '+q.explain:hint
   const reveal=()=>{
+    silence()
     task.assisted=true
     save()
-    if(f.sound)speak(hint)
   }
   function answer(i){
     if(solved||tried.includes(i))return
@@ -58,7 +58,6 @@ function Task({f,k,save,next}){
     }else{
       task.assisted=true
       task.tried.push(i)
-      if(f.sound)speak(task.tried.length>=2?'Správnou možnost jsem ti označil. '+q.explain:'Zkus to znovu. '+hint)
     }
     save()
   }
@@ -85,8 +84,10 @@ function Task({f,k,save,next}){
       </button>
     })}</div>
     <div className={'feedback '+(solved?'success':'')} aria-live="polite">
-      {solved||assisted?<div><strong>{solved?(assisted?'A je to! +2 XP':'Správně! +5 XP')+(c.total%5===0?' a 1 sardinka':''):more?'Řešení':'Nápověda'}</strong>
-        <p>{feedback} {!solved&&!more&&example&&<b className="hintExample">{example}</b>} <button className="inlineVoice" aria-label={solved||more?'Přečíst vysvětlení':'Přečíst nápovědu'} onClick={()=>read(feedback)}><SpeakerHigh size={19}/></button></p>
+      {solved||assisted?<div><strong>{solved?(assisted?'A je to! +2 XP':'Správně! +5 XP')+(c.total%5===0?' a 1 sardinka':''):more?'Řešení':lang&&tried.length>=2?'Další nápověda':'Nápověda'}</strong>
+        <p lang={lang&&!solved?'en':'cs'}>{feedback} {!solved&&!more&&example&&<b className="hintExample">{example}</b>}
+          {solved&&<button className="inlineVoice" aria-label="Přečíst vysvětlení" onClick={()=>read(q.explain)}><SpeakerHigh size={19}/></button>}
+        </p>
       </div>:<button className="secondary" onClick={reveal}><Lightbulb/>Nápověda</button>}
       {solved&&<button className="primary" onClick={next}>Další <ArrowRight/></button>}
       {!solved&&!assisted&&<div className="fishTrail" title="Sardinka za každých pět úkolů">

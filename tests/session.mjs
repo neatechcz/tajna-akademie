@@ -19,6 +19,10 @@ const kid=async()=>(await family()).kids[0]
 const c=async()=>(await kid()).current
 const answer=async()=>page.locator('.choice').nth((await c()).task.q.correct).click()
 await page.addInitScript(()=>{
+  window.voiceAttempts=[]
+  const play=HTMLMediaElement.prototype.play
+  HTMLMediaElement.prototype.play=function(...args){window.voiceAttempts.push(this.src);return play.apply(this,args)}
+  if(window.speechSynthesis)window.speechSynthesis.speak=u=>window.voiceAttempts.push(u.text)
   window.voicePlayed=[]
   const AudioSource=window.Audio
   window.Audio=class extends AudioSource{
@@ -32,6 +36,14 @@ await page.addInitScript(()=>{
   }
   window.clearInterval=id=>id===-8900?window.tick=null:clear(id)
 })
+const silentHint=async()=>{
+  const before=await page.evaluate(()=>window.voiceAttempts)
+  await click('Nápověda')
+  const q=(await c()).task.q
+  for(const offset of [1,2])await page.locator('.choice').nth((q.correct+offset)%q.choices.length).click()
+  assert.equal(await page.locator('.feedback .inlineVoice').count(),0)
+  assert.deepEqual(await page.evaluate(()=>window.voiceAttempts),before)
+}
 const advance=async n=>{
   await page.waitForFunction(()=>!!window.tick)
   await page.evaluate(n=>{for(let i=0;i<n;i++)window.tick()},n)
@@ -68,12 +80,14 @@ try{
  await advance(715)
  await click('Začít trénink')
  assert.equal((await c()).task.ref.subject,'math')
+ await silentHint()
  await answer()
  await click('Další')
  await advance(480)
  await click('Začít trénink')
  assert.equal((await c()).task.ref.subject,'read')
  await snap('cteni')
+ await silentHint()
  await answer()
  await advance(420)
  await click('Vyrazit')

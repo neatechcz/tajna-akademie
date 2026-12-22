@@ -29,13 +29,14 @@ for(const grade of [1,3])for(const lesson of lessons.keys())for(let difficulty=1
   stats.n++;stats.perSubject[subject]++
   const a=q.choices[q.correct]
   if(!a || new Set(q.choices).size!==q.choices.length || q.choices.length<3 || !q.hint || !q.explain || !q.prompt)add('wrong',q)
-  if(!cs[q.hint]||!cs[q.prompt]||q.audio&&!en[q.audio])add('missing',q)
+  if(!cs[q.prompt]||q.audio&&!en[q.audio])add('missing',q)
   if(subject==='en'){
    const t=lessons[lesson].words.find(w=>w.en===q.word)
    const seq=q.audio.match(/^First, the (\w+)\. Then, the (\w+)\.$/)
    const heard=seq?(q.prompt.includes('první')?seq[1]:seq[2]):q.audio.replace(/^(Find the |Where is the )|[?.]$/g,'')
    if (heard!==q.word || (q.skill==='Doplňování písmen'?q.text.split('  ')[1].replace('_',a)!==t.en:![t.cs,t.en,t.emoji].includes(a)))add('badPair',q)
-   if(!q.example&&q.hint!==clues[q.word])add('wrong',q)
+   if(q.example||q.hint.includes('…')||cs[q.hint])add('wrong',q)
+   if(q.skill!=='Doplňování písmen'&&!q.hint.includes(clues[q.word][difficulty-1+Number(grade===3)]))add('wrong',q)
    if(index%100&&last===q.audio)stats.repeatAudio++
    last=q.audio
   }

@@ -15,16 +15,26 @@ test('hints correspond to the target, the spoken order and the actual letters in
     for(let index=0;index<96;index++){
       const q=question({grade,level,index,lesson,seed:123,subject:'en'})
       const target=words.find(w=>w.en===q.word)
-      assert.ok(en[q.audio] && cs[q.prompt] && cs[q.hint])
+      assert.ok(en[q.audio] && cs[q.prompt])
+      assert.equal(cs[q.hint],undefined)
+      assert.equal(q.example,undefined)
+      const second=englishHelp(q,{grade,level},2).hint
+      assert.notEqual(q.hint,second)
+      for(const hint of [q.hint,second]){
+        assert.ok(!hint.toLowerCase().split(/[^a-z]+/).includes(q.word),hint)
+        assert.ok(!hint.includes('…'))
+      }
       const correct=q.choices[q.correct]
       if(q.skill==='Psaná angličtina'){
         assert.equal(correct,target.en)
-        assert.deepEqual(q.choices.filter(s=>s.startsWith(q.example.slice(0,-1))),[correct])
+        assert.ok(q.hint.startsWith(clues[q.word][level]))
       }else if(q.skill==='Doplňování písmen'){
-        assert.equal(q.example,target.en)
-        assert.equal(q.text.replace('_',correct),target.emoji+'  '+q.example)
+        const [,pos,source]=q.hint.match(/^Find the (\w+) letter in “(\w+)”\.$/)
+        assert.equal(source[['first','second','third','fourth'].indexOf(pos)],correct)
+        assert.equal(second.match(/“(\w+)”/)[1][0],correct)
+        assert.equal(q.text.replace('_',correct),target.emoji+'  '+target.en)
       }else{
-        assert.equal(q.hint,clues[target.en])
+        assert.ok(q.hint.includes(clues[target.en][level-1+Number(grade===3)]))
         assert.equal(correct,q.skill==='Význam slovíček'?target.cs:target.emoji)
       }
       if(q.skill==='Pořadí v angličtině'){
@@ -35,14 +45,16 @@ test('hints correspond to the target, the spoken order and the actual letters in
     }
   }
   const legacy={skill:'Pokyny v angličtině',word:'fish',hint:'Find znamená Najdi. Má ploutve a šupiny.'}
-  assert.equal(englishHelp(legacy).hint,clues.fish)
+  assert.equal(englishHelp(legacy).hint,clues.fish[1])
+  const oldGap={skill:'Doplňování písmen',word:'fish',hint:'Porovnej písmena s celým slovem.',example:'fish',choices:['f','g','j'],correct:0}
+  assert.deepEqual(englishHelp(oldGap,{grade:3,level:2}),{hint:'Find the first letter in “fan”.'})
 })
 
-test('all prompts and hints including reading and math have a local Czech clip',()=>{
+test('reading and math retain recorded questions but hints are text only',()=>{
   for(const lesson of lessons.keys())for(const grade of [1,3])for(const level of [1,2,3]){
     for(const subject of ['math','read'])for(let index=0;index<180;index++){
       const q=question({grade,level,index,lesson,seed:index*235,subject})
-      assert.ok(cs[q.hint],q.hint)
+      assert.equal(cs[q.hint],undefined,q.hint)
       assert.ok(cs[q.prompt],q.prompt)
     }
   }

@@ -4,9 +4,9 @@ import {resolve} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {createHash} from 'node:crypto'
 import assert from 'node:assert/strict'
+import {englishHelp} from '../src/questions.js'
 import {clues} from '../src/content.js'
 import {storageKey} from '../src/storage.js'
-const files=JSON.parse(readFileSync('src/voice-cs.json'))
 const en=JSON.parse(readFileSync('src/voice.json'))
 const engine=process.env.WEBKIT?webkit:chromium
 const browser=await engine.launch(engine===chromium?{channel:'chrome'}:{})
@@ -17,12 +17,28 @@ page.on('pageerror',e=>errors.push(e.message))
 page.setDefaultTimeout(12000)
 const tap=name=>page.getByRole('button',{name,exact:true}).first().tap()
 const active=()=>page.evaluate(k=>{const f=JSON.parse(localStorage.getItem(k));return f.kids[f.active]},storageKey)
+const voiceCalls=()=>page.evaluate(()=>window.voiceCalls)
+const quiet=async action=>{
+  const before=await voiceCalls()
+  await action()
+  await page.waitForTimeout(100)
+  assert.deepEqual(await voiceCalls(),before,'hint started a voice')
+  assert.equal(await page.locator('.feedback button.inlineVoice').count(),0)
+  assert.equal(await page.locator('.feedback [lang=en]').count(),1)
+}
 const checkAudio=async file=>{
   await page.waitForFunction(path=>window.played.at(-1)?.endsWith(path),file.slice(1))
   assert.ok(await page.evaluate(()=>window.tracks.filter(t=>!t.paused&&!t.ended).length<=1))
 }
 try{
   await page.addInitScript(()=>{
+    window.voiceCalls=[]
+    const play=HTMLMediaElement.prototype.play
+    HTMLMediaElement.prototype.play=function(...args){
+      window.voiceCalls.push(this.src)
+      return play.apply(this,args)
+    }
+    if(window.speechSynthesis)window.speechSynthesis.speak=u=>window.voiceCalls.push(u.text)
     window.played=[]
     window.tracks=[]
     window.Audio=class extends window.Audio{
@@ -38,7 +54,7 @@ try{
   if(process.env.URL?.startsWith('http')){
     await page.waitForFunction(()=>!!navigator.serviceWorker.controller,null,{timeout:60000})
     await context.setOffline(true)
-    const paths=[...Object.values(clues).map(s=>files[s]),...Object.keys(clues).map(s=>en[s])]
+    const paths=Object.keys(clues).map(s=>en[s])
     const expected=paths.map(p=>createHash('sha256').update(readFileSync('public/'+p)).digest('base64'))
     const actual=await page.evaluate(async list=>{
       const result=[]
@@ -50,7 +66,7 @@ try{
       return result
     },paths)
     assert.deepEqual(actual,expected)
-    console.log('Offline cache served all 48 exact word/hint pairs')
+    console.log('All 48 original word recordings work offline')
   }
   for(const grade of [1,3]){
     if(grade===3){
@@ -64,39 +80,37 @@ try{
     await tap('Začít trénink')
     const seen=new Set()
     for(let i=0;i<8;i++){
-      const {q,repeat}=(await active()).current.task
+      const {q,repeat,ref}=(await active()).current.task
       assert.equal(repeat,false)
       assert.ok(!seen.has(q.word))
       seen.add(q.word)
       if(!i)await checkAudio(en[q.audio])
-      await tap('Nápověda')
-      await checkAudio(files[q.hint])
+      await quiet(()=>tap('Nápověda'))
       const feedback=await page.locator('.feedback p').innerText()
       assert.ok(feedback.includes(q.hint),feedback)
-      if(q.example)assert.equal(await page.locator('.hintExample').innerText(),q.example)
+      assert.equal(await page.locator('.hintExample').count(),0)
       if(!i || q.skill==='Doplňování písmen'&&i===3){
         await page.screenshot({path:'test-results/hint-'+engine.name()+'-'+grade+'-'+i+'.png',fullPage:true})
         await tap('Přehrát znovu')
         await checkAudio(en[q.audio])
-        await tap('Přečíst nápovědu')
-        await checkAudio(files[q.hint])
+        assert.equal(await page.getByLabel('Přečíst nápovědu').count(),0)
       }
       if(i===2){
-        await page.locator('.choice').nth((q.correct+1)%q.choices.length).tap()
-        await checkAudio(files['Zkus to znovu.'])
-        await checkAudio(files[q.hint])
-        await page.locator('.choice').nth((q.correct+2)%q.choices.length).tap()
-        assert.equal(await page.locator('.feedback strong').innerText(),'Řešení')
-        assert.equal(await page.locator('.choice.right').innerText(),q.choices[q.correct])
+        for(const offset of [1,2])await quiet(()=>page.locator('.choice').nth((q.correct+offset)%q.choices.length).tap())
+        assert.equal(await page.locator('.feedback strong').innerText(),'Další nápověda')
+        assert.equal(await page.locator('.feedback p').innerText(),englishHelp(q,ref,2).hint)
+        assert.equal(await page.locator('.choice.right').count(),0)
       }
       await page.locator('.choice').nth(q.correct).tap()
+      assert.equal(await page.getByLabel('Přečíst vysvětlení').count(),1)
+      assert.equal(await page.locator('.choice.right').innerText(),q.choices[q.correct])
       await tap('Další')
     }
     await page.getByText('Zvukové pexeso',{exact:true}).waitFor()
     assert.equal((await active()).xp,16)
     await tap('Pozastavit')
     await tap('Uložit a odejít')
-    console.log('Grade',grade,'eight distinct tasks, spoken hints, replay, corrections, memory and points OK')
+    console.log('Grade',grade,'eight distinct tasks, silent English hints, replay, corrections, memory and points OK')
   }
   assert.deepEqual(errors,[])
 } finally{await browser.close()}

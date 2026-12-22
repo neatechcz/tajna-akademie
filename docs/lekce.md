@@ -13,7 +13,7 @@ Lekce vkládáme do projektu před sestavením hry. Během hraní se nevytváře
 
 ## Co dostanou děti
 
-Obě děti mají stejnou počáteční slovní zásobu. Prvňák ukazuje na obrázky. Třeťák už v prvním kole vybírá také český význam nebo psanou podobu slyšeného slova. Od střední obtížnosti doplňuje chybějící písmena. Při těžším poslechu je třeba určit, co ve zprávě zaznělo jako první nebo druhé. Nápověda popisuje hledaný obrázek. U psané angličtiny nabídne dostatečně dlouhý začátek slova, u chybějícího písmene ukáže celé slovo pro porovnání.
+Obě děti mají stejnou počáteční slovní zásobu. Prvňák ukazuje na obrázky. Třeťák už v prvním kole vybírá také český význam nebo psanou podobu slyšeného slova. Od střední obtížnosti doplňuje chybějící písmena. Při těžším poslechu je třeba určit, co ve zprávě zaznělo jako první nebo druhé. Všechny nápovědy jsou pouze psané. V angličtině jde o anglické hádanky. Každé slovo má čtyři varianty podle obtížnosti čtení. První třída používá první až třetí variantu, třetí třída druhou až čtvrtou. Při doplňování písmen hledá dítě odpovídající písmeno v jiném slově. Po dvou chybách dostane další indicii. Překlad a označení správné volby uvidí v angličtině až po vyřešení. V matematice a čtení zůstávají nápovědy česky.
 
 První kolo obsahuje každé cílové slovo právě jednou. Pokyny s dvojicí slov se pro sousední cíle volí tak, aby nezazněla dvakrát za sebou stejná věta. V dalších kolech se mění úlohy a mezi dvěma výskyty téhož cíle jsou nejméně čtyři jiné otázky. Vložená opakování z dřívějších misí nepřeskakují pozice v kole. Tato pravidla upravují `src/tasks.js` a `src/questions.js`.
 
@@ -23,10 +23,10 @@ Prvňák ve čtení skládá slabiky, páruje obrázky a slova a čte krátké v
 
 ## Postup pro úpravu obsahu agentem
 
-1. V souboru `src/content.js` uprav pole `lessons`. Každá současná mise má osm slov. Příkladem položky je `['lemon', 'citron', '🍋']`. Používej jednoznačná podstatná jména v jednotném čísle, jedinečné obrázky a odlišné významy. Do objektu `clues` přidej českou nápovědu pod stejným anglickým klíčem. Zachovej pořadí dosavadních misí kvůli uloženému pokroku.
+1. V souboru `src/content.js` uprav pole `lessons`. Každá současná mise má osm slov. Příkladem položky je `['lemon', 'citron', '🍋']`. Používej jednoznačná podstatná jména v jednotném čísle, jedinečné obrázky a odlišné významy. Pod stejným anglickým klíčem v `clues` přidej čtyři různé anglické indicie ve vzestupné obtížnosti. Neuváděj v nich cílové slovo. Zachovej pořadí dosavadních misí kvůli uloženému pokroku.
 2. Pro čtení jsou v témže souboru `beginnerWords`, `dispatches` a `followUps`. U obou sad zpráv drž stejné pořadí misí jako v `lessons`. Nové dvouslabičné slovo zapiš ve tvaru `['RO','SA','💧','rosu']` a zkontroluj, že obrázek není zaměnitelný s jiným. Každá příběhová otázka obsahuje postupně zadání, správnou možnost, dvě chybné možnosti, nápovědu a vysvětlení. Pořadí odpovědí se při hraní promíchá.
 3. Pro úpravu matematických rozsahů a šablon otevři funkci `arithmetic` v `src/questions.js`. Funkce `question` přijímá pořadí mise a úkolu od nuly, ročník, předmět, obtížnost od 1 do 3 a číselný seed. Stejná kombinace vrátí stejný výsledek pro pokračování po pauze.
-4. Po změně slovní zásoby nebo pokynů spusť `npm run voices`. Aktualizují se oba seznamy nahrávek a doplní chybějící zvuky. Poslechni si nové pokyny včetně dvojic a nápověd.
+4. Po změně slovní zásoby nebo pokynů spusť `npm run voices`. Aktualizují se oba seznamy nahrávek a doplní chybějící zvuky. Poslechni si nové pokyny včetně dvojic. Změny samotných nápověd nevyžadují generování nahrávek.
 5. Ověř obsah přes `npm test` a `npm run test:content` a sestav aplikaci přes `npm run build`. Při přidání celé nové mise rozšiř také sadu ilustrací na mapě, seznam názvů v testech a místní slovní úlohu.
 
 Učivo měň ideálně mezi výpravami. Už uložené odkazy na opakování pracují s pořadím otázek. Změna počtu slovíček může ovlivnit, kterou konkrétní otázku dítě při opakování dostane.
@@ -43,6 +43,6 @@ uv pip install --python test-results/tts/env/bin/python supertonic==1.3.1
 npm run voices
 ```
 
-Hlas F4 používá pro angličtinu tempo 0,87 s krátkou pauzou před druhým krokem. Česká část používá hlas F1 s tempem 1,01. Pro jiný pokus použij například `npm run voices -- --lang en --line "fish" --seed 1`. Příkaz `npm run voices -- --all` přegeneruje obě sady. Při vlastní instalaci nastav cestu k Pythonu v proměnné `TTS_PYTHON`. Jednotlivé MP3 jsou v adresářích `public/sounds/en` a `public/sounds/cs`. Pro nápovědy a vysvětlení kombinuje `src/narration.js` anglické a české úseky.
+Hlas F4 používá pro angličtinu tempo 0,87 s krátkou pauzou před druhým krokem. Česká část používá hlas F1 s tempem 1,01. Pro jiný pokus použij například `npm run voices -- --lang en --line "fish" --seed 1`. Příkaz `npm run voices -- --all` přegeneruje obě sady. Při vlastní instalaci nastav cestu k Pythonu v proměnné `TTS_PYTHON`. Jednotlivé MP3 jsou v adresářích `public/sounds/en` a `public/sounds/cs`. Pro vysvětlení po správné odpovědi kombinuje `src/narration.js` anglické a české úseky.
 
 Novou verzi ověř pro oba ročníky. Při větší změně obsahu si v rodičovském přehledu nejprve ulož zálohu do souboru.

@@ -1,7 +1,7 @@
 import React,{useState} from 'react'
 import {ArrowRight,SpeakerHigh,Check} from '@phosphor-icons/react'
 import {lessons} from './content'
-import {question} from './questions'
+import {question,englishHelp} from './questions'
 import {level,recommend} from './progress'
 import {Avatar,Fish,Pop} from './ui'
 import {chime,silence,speak} from './sound'
@@ -45,7 +45,8 @@ export function Duo({f,save,close}){
       <div className={'answers '+(!turn?'pictures':'')}>
         {q.choices.map((v,i)=><button key={i} className={'choice '+(solved&&i===q.correct?'right':misses.includes(i)?'wrong':'')} disabled={solved||misses.includes(i)} onClick={()=>answer(i)}>{v}</button>)}
       </div>
-      {(solved||misses.length>0)&&<p>{solved?q.explain:q.hint}</p>}
+      {(solved||misses.length>0)&&<p lang={!solved&&turn===0?'en':'cs'}>{solved?q.explain:turn?q.hint:
+        englishHelp(q,{grade:1,level:level(f.kids[0],'en')},misses.length).hint}</p>}
       {solved&&<button className="primary" onClick={advance}>{turn?'Dokončit přípravu':'Předat vysílačku'}<ArrowRight/></button>}
     </div>:<>
       <h3><Check color="var(--mint)"/> Každý získává jednu sardinku <Fish/></h3>
