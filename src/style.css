@@ -194,3 +194,4 @@ body:has(dialog[open]){overflow:hidden}
   .bannerCopy{margin-top:-4px}
 }
 .agent strong{overflow-wrap:anywhere}
+.voiceNote{text-align:center;color:#afc3df;font-size:13px;margin:12px auto 24px;padding:0 12px}

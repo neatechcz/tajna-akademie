@@ -4,19 +4,19 @@ import {MapTrifold,House,Notebook,ShieldCheck,CaretDown,CheckCircle,Clock,ChartB
 import '@fontsource-variable/nunito'
 import './style.css'
 import {lessons} from './content'
-import {family,recommend,difficulty,level,start,plan,names} from './progress'
+import {recommend,difficulty,level,start,plan,names} from './progress'
 import {Resources,Sound,Avatar,Landscape,Pop,pad,clock,steps} from './ui'
 import {speak,silence,chime} from './sound'
 import {Base,NotebookPage,Parents} from './family'
 import {Training} from './training'
-import {parseBackup} from './backup'
+import {openProgress,storageKey} from './storage'
+import {watchUpdates} from './updates'
 
-const storageKey='sardinka.akademie.v1'
-let data,lastSaved,readError=false
-try {
-  lastSaved=localStorage.getItem(storageKey)
-  data=lastSaved?parseBackup(lastSaved):family()
-}catch{ data=family();readError=true }
+const build=document.querySelector('meta[name="akademie-build"]')?.content
+let store
+try {store=window.localStorage} catch { /* browser blocks storage */ }
+const progress=openProgress(store,build)
+const data=progress.data
 const tabs=[['Mise',MapTrifold],['Moje iglú',House],['Deník',Notebook]]
 const pages=['home','base','notebook','parents']
 
@@ -70,11 +70,12 @@ function App(){
   const [,refresh]=useReducer(v=>v+1,0)
   const [page,setPage]=useState('home')
   const [chooser,choose]=useState(false)
-  const [warn,setWarn]=useState(readError)
+  const [ready,setReady]=useState(false)
+  useEffect(()=>watchUpdates(build,()=>setReady(true)),[])
   const [stale,conflict]=useState(false)
   useEffect(()=>{
     const onStorage=e=>{
-      if((!e.key||e.key===storageKey)&&e.newValue!==lastSaved){
+      if((!e.key||e.key===storageKey)&&progress.changed()){
         silence()
         conflict(true)
       }
@@ -84,19 +85,10 @@ function App(){
   },[])
   const [index,select]=useState(()=>recommend(k,lessons.length))
   const save=(snapshot=f)=>{
-    try{
-      if(!readError||snapshot!==f){
-        if(localStorage.getItem(storageKey)!==lastSaved){
-          silence();conflict(true);return
-        }
-        const value=JSON.stringify(snapshot)
-        localStorage.setItem(storageKey,value)
-        lastSaved=value
-      }
-    }
-    catch{setWarn(true);refresh();return false}
+    const result=progress.save(snapshot)
+    if(result==='stale'){silence();conflict(true);return false}
     refresh()
-    return true
+    return result
   }
   const go=i=>{
     silence()
@@ -112,9 +104,10 @@ function App(){
     <p>V jiné záložce se změnil postup. Až tam hru pozastavíš, můžeš pokračovat tady.</p>
     <button className="primary" onClick={()=>location.reload()}>Načíst aktuální postup</button>
   </section></main>
-  const props={f,k,save,go}
+  const props={f,k,save,go,warning:progress.warn}
   return <IconContext.Provider value={{size:23,weight:'bold'}}>
-    {warn&&<div role="alert" className="warning">Ukládání v prohlížeči není dostupné. Postup zůstane jen do zavření stránky.</div>}
+    {progress.warn&&<div role="alert" className="warning">{progress.warn}</div>}
+    {progress.restored&&page!=='training'&&<div className="warning" role="status">Postup se podařilo obnovit z automatické zálohy.</div>}
     {page==='training'?<Training {...props}/>:<>
     <header>
       <div className="wrap">
@@ -136,8 +129,9 @@ function App(){
       {page==='home'&&<Missions {...props} index={index} select={select} play={play}/>}
       {page==='base'&&<Base {...props}/>}
       {page==='notebook'&&<NotebookPage {...props}/>}
-      {page==='parents'&&<Parents {...props}/>}
+      {page==='parents'&&<Parents {...props} before={progress.before} ready={ready}/>}
     </main>
+    <footer className="voiceNote">Hlasy v nahrávkách vytvořila umělá inteligence.</footer>
     {chooser&&<Pop title="Kdo dnes hraje?" close={()=>choose(false)}>
       {f.kids.map((kid,i)=><button key={i} className={'chooseAgent '+(i===f.active?'on':'')} onClick={()=>{
         f.active=i;choose(false);save();silence();select(recommend(kid,lessons.length))

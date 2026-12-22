@@ -190,5 +190,9 @@
   "frog": "./sounds/en/frog.mp3",
   "Find the frog.": "./sounds/en/find-the-frog.mp3",
   "Where is the frog?": "./sounds/en/where-is-the-frog.mp3",
-  "First, the frog. Then, the dog.": "./sounds/en/first-the-frog-then-the-dog.mp3"
+  "First, the frog. Then, the dog.": "./sounds/en/first-the-frog-then-the-dog.mp3",
+  "First": "./sounds/en/first.mp3",
+  "Then": "./sounds/en/then.mp3",
+  "Where is": "./sounds/en/where-is.mp3",
+  "Find": "./sounds/en/find.mp3"
 }

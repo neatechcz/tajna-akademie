@@ -1,18 +1,39 @@
-import { audioLines } from '../src/questions.js'
+import { audioLines, question } from '../src/questions.js'
+import { lessons, clues } from '../src/content.js'
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { writeFileSync } from 'node:fs'
 
-mkdirSync('public/sounds/en',{recursive:true})
-const manifest={}
-for (const text of new Set(audioLines)) {
-  const name = text.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/-$/,'')
-  const base='public/sounds/en/'+name
-  manifest[text] = './sounds/en/'+name+'.mp3'
-  if (existsSync(base+'.mp3')) continue
-  try {
-    execFileSync('say',['-v','Daniel','-r','143','-o',base+'.aiff',text])
-    execFileSync('ffmpeg',['-loglevel','error','-y','-i',base+'.aiff','-af','adelay=100:all=1,apad=pad_dur=0.15','-b:a','64k',base+'.mp3'])
-  } finally { rmSync(base+'.aiff',{force:true}) }
+const english = new Set([...audioLines, 'First', 'Then', 'Where is', 'Find'])
+const czech = new Set([...Object.values(clues), ...lessons.map(l => l.title+'. '+l.intro),
+  'Poslechni si slovíčka. Potom podle hlasu vybereš správný obrázek.',
+  'Spočítej zásoby a vyřeš číselné zámky. Když se zasekneš, použij žárovku.',
+  'Přečti si zprávu a vyber odpověď. S pokyny ti pomůže reproduktor.',
+  'Šipkami dojdi pro rybku a vrať se domů. Tuleň se pohybuje nahoru a dolů. Zkus to co nejvíckrát!',
+  'Poslechni si jednu vysílačku a najdi její obrázek.',
+  'Zkus to znovu.', 'Správnou možnost jsem ti označil.',
+  'znamená nejdřív.', 'znamená potom.', 'znamená Kde je.', 'znamená Najdi.'
+])
+for (const {words} of lessons) {
+  for (const [i, w] of words.entries()) {
+    czech.add('znamená '+w.cs+'.')
+    czech.add('Nejdřív '+w.cs+', potom '+words[(i+1)%words.length].cs+'.')
+  }
 }
-writeFileSync('src/voice.json',JSON.stringify(manifest,null,2))
-console.log('Audio files:',Object.keys(manifest).length)
+for(const grade of [1,3]) for(const subject of ['en','math','read']) for(const level of [1,2,3]) {
+  for(let index=0;index<160;index++) {
+    const q=question({subject,level,index,lesson:0,grade,seed:123})
+    if(!/\d/.test(q.prompt)) czech.add(q.prompt)
+    if(subject==='math' && !/\d/.test(q.hint)) czech.add(q.hint)
+  }
+}
+for (const [lang, lines, path] of [['en', english, 'src/voice.json'], ['cs', czech, 'src/voice-cs.json']]) {
+  const manifest={}
+  for (const text of lines) {
+    const name=text.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/-$/,'')
+    manifest[text]='./sounds/'+lang+'/'+name+'.mp3'
+  }
+  if (new Set(Object.values(manifest)).size !== lines.size) throw Error('Kolize názvů nahrávek')
+  writeFileSync(path,JSON.stringify(manifest,null,2))
+}
+execFileSync(process.env.TTS_PYTHON||'test-results/tts/env/bin/python',
+  ['scripts/render-voices.py',...process.argv.slice(2)],{stdio:'inherit'})

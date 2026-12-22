@@ -40,7 +40,7 @@ export function Duo({f,save,close}){
     {q?<div className="duo">
       <h3><Avatar id={turn}/>{f.kids[turn].name}</h3>
       <p>{turn===0?'Odposlechni hlídku.':'Odemkni sklad.'} {q.prompt}</p>
-      {q.audio&&<button className="listen" onClick={()=>{f.sound=true;save();speak(q.audio,'en-GB')}}><SpeakerHigh/>Poslechnout</button>}
+      {q.audio&&<button className="listen" onClick={()=>{f.sound=true;save();speak(q.audio,'en-US')}}><SpeakerHigh/>Poslechnout</button>}
       {q.text&&<strong>{q.text}</strong>}
       <div className={'answers '+(!turn?'pictures':'')}>
         {q.choices.map((v,i)=><button key={i} className={'choice '+(solved&&i===q.correct?'right':misses.includes(i)?'wrong':'')} disabled={solved||misses.includes(i)} onClick={()=>answer(i)}>{v}</button>)}

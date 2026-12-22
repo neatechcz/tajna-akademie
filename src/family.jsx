@@ -54,7 +54,7 @@ export function Base({f,k,save}){
 
 export function WordList({words,k,f,save}){
   return <div className="wordGrid">{words.map(({en,cs,emoji})=>
-    <button className="word" key={en} onClick={()=>{f.sound=true;save();speak(en,'en-GB')}}>
+    <button className="word" key={en} onClick={()=>{f.sound=true;save();speak(en,'en-US')}}>
       <span className="object">{emoji}</span><span>{en}<small>{cs}</small></span>
       {k.words[en]?.streak>=3?<CheckCircle weight="fill" color="var(--mint)"/>:<SpeakerHigh size={19}/>}
     </button>)}</div>
@@ -79,7 +79,7 @@ export function NotebookPage({k,f,save}){
   </>
 }
 
-export function Parents({k,f,save}){
+export function Parents({k,f,save,before,ready}){
   const [which,setWhich]=useState(f.active)
   const kid=f.kids[which]
   const weekly=week(kid)
@@ -128,6 +128,6 @@ export function Parents({k,f,save}){
       })}
       <p>Automatický režim začíná na střední. Po pěti samostatně vyřešených úkolech v řadě úroveň zvýší. Po dvou s pomocí v řadě ji sníží. Nahrávku lze přehrávat bez omezení.</p>
     </div>
-    <Transfer f={f} save={save}/>
+    <Transfer f={f} save={save} before={before} ready={ready}/>
   </>
 }

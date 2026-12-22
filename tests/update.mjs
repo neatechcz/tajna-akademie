@@ -1,0 +1,160 @@
+import {chromium,webkit} from 'playwright'
+import {createServer} from 'node:http'
+import {once} from 'node:events'
+import {readFileSync} from 'node:fs'
+import {join,extname} from 'node:path'
+import {createHash} from 'node:crypto'
+import assert from 'node:assert/strict'
+import {storageKey} from '../src/storage.js'
+
+// Serve successive releases at the same origin. OLD_DIST can be an actual pre-worker release.
+const dist=process.env.DIST||'dist'
+const old=process.env.OLD_DIST||dist
+const build=readFileSync(join(dist,'index.html'),'utf8').match(/akademie-build" content="(.*?)"/)[1]
+let release='legacy'
+const types={'.html':'text/html','.js':'application/javascript','.css':'text/css','.png':'image/png','.mp3':'audio/mpeg','.webmanifest':'application/manifest+json'}
+const server=createServer((req,res)=>{
+  const route=decodeURIComponent(new URL(req.url,'http://localhost').pathname)
+  if(route.endsWith('/index.html'))return res.writeHead(307,{Location:route.slice(0,-10)}).end()
+  const path=route.slice(1)+(route.endsWith('/')?'index.html':'')
+  if(path.includes('..'))return res.writeHead(400).end()
+  try {
+    let bytes=readFileSync(join(release==='legacy'?old:dist,path))
+    if(path.endsWith('.html')||path==='sw.js'){
+      if(release==='legacy')bytes=bytes.toString().replace(/<meta name="akademie-build"[^>]+>/,'')
+      else if(release==='broken'&&path==='index.html')return res.writeHead(503).end()
+      else bytes=bytes.toString().replaceAll(build,release)
+    }
+    res.writeHead(200,{'content-type':types[extname(path)]||'application/octet-stream','cache-control':'no-store'})
+    res.end(bytes)
+  } catch {res.writeHead(404).end()}
+})
+server.listen(0,'127.0.0.1')
+await once(server,'listening')
+const url='http://127.0.0.1:'+server.address().port+'/'
+const browser=process.env.WEBKIT?await webkit.launch():await chromium.launch({channel:'chrome'})
+const ctx=await browser.newContext({isMobile:true,hasTouch:true,viewport:{width:820,height:1180}})
+ctx.setDefaultTimeout(12000)
+const page=await ctx.newPage()
+const errors=[]
+ctx.on('page',p=>p.on('pageerror',e=>errors.push(e.message)))
+page.on('pageerror',e=>errors.push(e.message))
+const click=name=>page.getByRole('button',{name,exact:true}).first().tap()
+const raw=p=>p.evaluate(k=>localStorage.getItem(k),storageKey)
+const kid=async()=>JSON.parse(await raw(page)).kids[0]
+const update=()=>page.evaluate(async()=>{
+  const reg=await navigator.serviceWorker.getRegistration()
+  await reg.update()
+  const worker=reg.installing||reg.waiting
+  if(!worker)return 'redundant'
+  return new Promise(resolve=>{
+    function check(){if(worker.state!=='installing')resolve(worker.state)}
+    worker.addEventListener('statechange',check)
+    check()
+  })
+})
+const verifyAudio=async p=>{
+  const data=await p.evaluate(async()=>{
+    const audio='./sounds/en/fish.mp3'
+    const range=await fetch(audio,{headers:{Range:'bytes=0-1'}})
+    const full=await (await fetch(audio)).arrayBuffer()
+    const hash=await crypto.subtle.digest('SHA-256',full)
+    return [range.status,range.headers.get('content-range'),(await range.arrayBuffer()).byteLength,btoa(String.fromCharCode(...new Uint8Array(hash)))]
+  })
+  const file=readFileSync(join(dist,'sounds/en/fish.mp3'))
+  assert.deepEqual(data,[206,'bytes 0-1/'+file.length,2,createHash('sha256').update(file).digest('base64')])
+}
+try {
+  await page.goto(url)
+  await page.waitForLoadState("networkidle")
+  await click('Změnit agenta')
+  await page.locator('.chooseAgent').last().tap()
+  await click('Spustit misi')
+  await click('Začít trénink')
+  await click('Pozastavit')
+  await click('Uložit a odejít')
+  await click('Změnit agenta')
+  await page.locator('.chooseAgent').first().tap()
+  await click('Spustit misi')
+  await click('Začít trénink')
+  await page.locator('.choice').nth((await kid()).current.task.q.correct).tap()
+  await click('Další')
+  await click('Nápověda')
+  await click('Pozastavit')
+  const original=await raw(page)
+  assert.ok((await kid()).xp>0)
+  assert.ok(JSON.parse(original).kids[1].current.task)
+  release=build
+  await page.reload()
+  await page.waitForFunction(()=>!!navigator.serviceWorker.controller,null,{timeout:30000})
+  assert.equal(await raw(page),original)
+  assert.equal(await page.evaluate(k=>localStorage.getItem(k+'.before-update'),storageKey),original)
+  await verifyAudio(page)
+  console.log('Both profiles and exact v1 progress retained, recording matches including byte ranges')
+  await click('Pokračovat')
+  const task=(await kid()).current.task
+  await page.locator('.choice').first().waitFor()
+  await page.evaluate(()=>window.sessionMarker='in progress')
+  release='broken'
+  assert.equal(await update(),'redundant')
+  assert.deepEqual((await kid()).current.task,task)
+  await verifyAudio(page)
+  console.log('Interrupted download left the active session and cache usable')
+  release='next'
+  assert.equal(await update(),'installed')
+  assert.equal(await page.evaluate(()=>window.sessionMarker),'in progress')
+  assert.deepEqual((await kid()).current.task,task)
+  await page.locator('.choice').nth(task.q.correct).tap()
+  await click('Další')
+  await click('Pozastavit')
+  await click('Uložit a odejít')
+  const final=await raw(page)
+  await click('Pro rodiče')
+  await page.getByText(/Aktualizace je stažená/).waitFor()
+  const download=page.waitForEvent('download')
+  await click('Stáhnout stav před aktualizací')
+  assert.deepEqual(JSON.parse(readFileSync(await (await download).path(),'utf8')),JSON.parse(original))
+  assert.equal(await raw(page),final)
+  const another=await ctx.newPage()
+  await another.goto(url)
+  assert.equal(await another.locator('meta[name=akademie-build]').getAttribute('content'),build)
+  await another.close()
+  await page.close()
+  console.log('Background update waited for both tabs, answers continued saving')
+  await ctx.setOffline(true)
+  const next=await ctx.newPage()
+  await next.addInitScript(()=>{
+    window.played=[]
+    window.Audio=class extends window.Audio {
+      constructor(src){
+        super(src)
+        this.addEventListener('playing',()=>window.played.push(new URL(this.src).pathname))
+      }
+    }
+  })
+  await next.goto(url)
+  await next.getByText('Pokračovat',{exact:true}).waitFor()
+  assert.equal(await next.locator('meta[name=akademie-build]').getAttribute('content'),'next')
+  assert.equal(await raw(next),final)
+  assert.equal(await next.evaluate(k=>localStorage.getItem(k+'.before-update'),storageKey),final)
+  await verifyAudio(next)
+  const bonus=await ctx.newPage()
+  await bonus.setViewportSize({width:1180,height:820})
+  await bonus.goto(url+'loupez/index.html')
+  await bonus.locator('#start').waitFor()
+  await bonus.close()
+  await next.evaluate(k=>localStorage.setItem(k,'broken'),storageKey)
+  await next.reload()
+  await next.getByText(/obnovit z automatické zálohy/).waitFor()
+  assert.equal(await raw(next),final)
+  await next.getByText('Pokračovat',{exact:true}).tap()
+  await next.locator('.choice').first().waitFor()
+  assert.deepEqual(JSON.parse(await raw(next)).kids[0].current.task,JSON.parse(final).kids[0].current.task)
+  const q=JSON.parse(final).kids[0].current.task.q
+  await next.locator('.choice').nth(q.correct).tap()
+  await next.getByLabel('Přečíst vysvětlení').tap()
+  await next.waitForFunction(()=>window.played.length>=2)
+  assert.deepEqual(await next.evaluate(()=>window.played.slice(-2).map(p=>p.split('/')[2])),['en','cs'])
+  assert.deepEqual(errors,[])
+  console.log('New release launched offline, exact task, voices and automatic recovery OK')
+} finally {await browser.close();server.close()}

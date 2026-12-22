@@ -73,7 +73,7 @@ function Task({f,k,save,next}){
     {q.text&&<div className={'questionText '+(short?'short':'')}>{q.text}
       {ref.subject==='math'&&!short&&<button className="inlineVoice" aria-label="Přečíst příklad" onClick={()=>read(q.text)}><SpeakerHigh/></button>}
     </div>}
-    {lang&&<button className="listen" onClick={()=>read(q.audio,'en-GB')}>
+    {lang&&<button className="listen" onClick={()=>read(q.audio,'en-US')}>
       <SpeakerHigh size={30} weight="fill"/>{f.sound?'Přehrát znovu':'Přehrát anglicky'}
     </button>}
     <div className={'answers '+(pictures?'pictures':'')} style={{'--n':q.choices.length}}>{q.choices.map((choice,i)=>{
@@ -101,7 +101,7 @@ function beginStep(k,f){
   c.task=freshTask(k)
   if(f.sound){
     if(k.grade===1&&c.task.q.skill==='Pořadí v angličtině')speak(c.task.q.prompt,'cs-CZ',c.task.q.audio)
-    else if(c.task.q.audio)speak(c.task.q.audio,'en-GB')
+    else if(c.task.q.audio)speak(c.task.q.audio,'en-US')
     else if(k.grade===1)speak(c.task.q.prompt)
   }
 }
@@ -117,7 +117,7 @@ function nextTask(k,f){
     beginStep(k,f)
   }
 }
-export function Training({f,k,save,go}){
+export function Training({f,k,save,go,warning}){
   const [paused,pause]=useState(false)
   const [summary,setSummary]=useState(null)
   const c=k.current
@@ -190,7 +190,7 @@ export function Training({f,k,save,go}){
       <Task key={id+c.total+String(c.task.solved)} {...{k,f,save}} next={()=>{nextTask(k,f);save()}}/>}
     <div className="gameFooter"><span><Star weight="fill"/> {k.xp} XP</span><span><Fish/> {k.fish}</span></div>
     {paused&&<Pop title="Pauza" close={()=>pause(false)}>
-      <p>Čas stojí. Tvoje místo v misi je uložené.</p>
+      <p>{warning||'Čas stojí. Tvoje místo v misi je uložené.'}</p>
       <button className="primary" onClick={()=>pause(false)}><Play weight="fill"/>Pokračovat</button>
       <button className="secondary" onClick={()=>go('home')}><FloppyDisk/>Uložit a odejít</button>
     </Pop>}

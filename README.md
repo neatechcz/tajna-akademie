@@ -25,7 +25,15 @@ Každé dítě začíná ve všech třech předmětech na střední obtížnosti
 
 Údaje zůstávají ve vašem prohlížeči. Před vymazáním dat prohlížeče, přesunem souborů nebo změnou zařízení použij **Pro rodiče → Uložit zálohu**. Na druhém zařízení zvol **Načíst zálohu** a potvrď obnovení. Záloha nahrazuje oba profily. Nevytváří společný online účet ani automatickou synchronizaci. Rodičovská nastavení jsou přístupná bez PINu.
 
-Obsah je předem připravený. V aplikaci neběží generativní AI a mikrofon není potřeba. Všechny anglické nahrávky i základní české pokyny jsou součástí balíčku. Pro čtení dalších českých vysvětlení se používá hlas prohlížeče, pokud je dostupný.
+## Hlasy
+
+[Ukázka angličtiny](docs/ukazka-anglictiny.mp3) obsahuje tři slovíčka, pokyn, otázku a dvojici. Hlasy v MP3 byly vygenerovány předem pomocí [Supertonic 3](https://huggingface.co/Supertone/supertonic-3). F4 čte anglicky, F1 česky. Během hraní není potřeba model, placené rozhraní ani mikrofon. Pro proměnlivé české příklady a chybějící zvuky může hra použít hlas prohlížeče.
+
+## Aktualizace a obnova
+
+Na Sites nech při prvním spuštění hru chvíli připojenou k internetu. V podporovaných prohlížečích se na pozadí připraví kompletní verze včetně zvuků. Další verze se kontroluje při otevření, návratu do hry, obnovení připojení a každých 15 minut na viditelné kartě. Při výpadku zůstane funkční poslední kompletní verze. Až je aktualizace připravená, objeví se zpráva v části **Pro rodiče**. Nová verze se použije po zavření všech karet a oken Akademie a dalším otevření. Soubor rozbalený ze ZIP se automaticky neaktualizuje.
+
+Oba profily, rozehrané úlohy, čas, odměny a iglú se ukládají do původního záznamu `sardinka.akademie.v1` po změnách i každou aktivní sekundu. Hra udržuje druhou ověřenou kopii. Při prvním načtení nového vydání navíc uloží dosavadní stav. V **Pro rodiče → Stáhnout stav před aktualizací** lze tuto kopii uložit do souboru a přes **Načíst zálohu** vrátit. Přepíše se tím postup od aktualizace u obou dětí. Při poškození hlavního záznamu se hra pokusí obnovit poslední použitelnou místní kopii. Všechny automatické kopie jsou ve stejném prohlížeči. Vymazáním dat webu o ně přijdeš.
 
 ## Údržba
 
@@ -35,3 +43,6 @@ Obsah je předem připravený. V aplikaci neběží generativní AI a mikrofon n
 Použij Node.js 22. Po `npm ci` spustí `npm run dev` vývojový server. Příkaz `npm run build` sestaví přenositelnou složku `dist`. Lokální náhled na stejném počítači spustíš příkazem `npm run preview -- --port 4777 --strictPort`. Pro tablet lze obsah složky dist provozovat na vlastním webovém serveru. Nic se nepublikuje automaticky.
 
 Ověření přes `npm test` a po sestavení `npm run smoke` používá pro druhý příkaz místní Google Chrome. Zrychlená simulace v testu nahrazuje pouze časovač v testovacím prohlížeči. Produkční hra počítá normální sekundy.
+
+
+Před vydáním spusť i `npm run test:update`. Volitelně nastav `OLD_DIST` na adresář předchozího vydání. Test simuluje přechod obou profilů, výpadek sítě při aktualizaci, dvě souběžné karty, hraní bez internetu, přehrání dvou jazyků a obnovu poškozeného záznamu. Pro WebKit použij `WEBKIT=1` s nainstalovaným prohlížečem Playwright. Pro nasazení na Sites musí zůstat stejná adresa a kompletní výstup včetně `sw.js` a obou souborů `.pack`. Přesuneš-li web na jinou adresu, prohlížeč nebude mít přístup k původním výsledkům.

@@ -24,7 +24,7 @@ export function Memory({k,f,save,next}){
     f.sound=true
     game.selected=i
     game.miss=null
-    speak(game.words[i].en,'en-GB')
+    speak(game.words[i].en,'en-US')
     save()
   }
   const pick=i=>{
