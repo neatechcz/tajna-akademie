@@ -1,0 +1,198 @@
+import React,{useState,useEffect,useRef} from 'react'
+import {Pause,Play,ArrowRight,SpeakerHigh,Lightbulb,Check,House,Star,FloppyDisk} from '@phosphor-icons/react'
+import {lessons} from './content'
+import {question} from './questions'
+import {duration,tick,subject,segment,level,difficulty,names,review,record,finish} from './progress'
+import {clock,Sound,Pop,Sprite,Fish,steps} from './ui'
+import {WordList} from './family'
+import {escapeRound} from './escape'
+import {pairs,Memory,Escape} from './games'
+import {chime,silence,speak} from './sound'
+import './training.css'
+
+const welcome={
+ en:['Zpráva z vysílačky','Poslechni si slovíčka. Potom podle hlasu vybereš správný obrázek.'],
+ math:['Kód k trezoru','Spočítej zásoby a vyřeš číselné zámky. Když se zasekneš, použij žárovku.'],
+ read:['Tajná zpráva','Přečti si zprávu a vyber odpověď. S pokyny ti pomůže reproduktor.'],
+ escape:['Útěk do iglú','Šipkami dojdi pro rybku a vrať se domů. Tuleň se pohybuje nahoru a dolů. Zkus to co nejvíckrát!']
+}
+function freshTask(k){
+  const c=k.current,s=subject(k), index=c.counts[s]
+  const old=index%3===0?review(k):null
+  const ref=old?.ref ? {...old.ref} : {grade:k.grade,seed:c.seed,lesson:c.lesson,subject:s,level:level(k,s),index:c.fresh?.[s]||0}
+  if(old&&s==='en')ref.level=level(k,s)
+  const q=question(ref)
+  return {ref,q,repeat:!!old,tried:[],assisted:false,solved:false}
+}
+function Intro({k,f,save,begin}){
+  const s=subject(k)
+  const [title,description]=welcome[s]
+  return <section className="gameBox intro">
+    <div className="introTop">
+      <div className="buddy"><Sprite id={s==='escape'?5:f.active}/></div>
+      <div><h1>{title}</h1>
+        <p>{description} <button className="inlineVoice" aria-label="Přečíst pokyny" onClick={()=>{f.sound=true;save();speak(description)}}><SpeakerHigh/></button></p></div>
+    </div>
+    {s==='en'&&<WordList words={lessons[k.current.lesson].words} {...{k,f,save}}/>}
+    <button className="primary" onClick={begin}><Play weight="fill"/>{s==='escape'?'Vyrazit':'Začít trénink'}</button>
+  </section>
+}
+function Task({f,k,save,next}){
+  const c=k.current,task=c.task
+  const {q,ref,solved,tried,assisted}=task
+  const read=(text,lang)=>{f.sound=true;save();speak(text,lang)}
+  const lang=ref.subject==='en'
+  function answer(i){
+    if(solved||tried.includes(i))return
+    silence()
+    if(i===q.correct){
+      task.solved=true
+      if(!task.repeat){
+        c.fresh??={en:0,math:0,read:0}
+        c.fresh[ref.subject]++
+      }
+      record(k,q,!assisted,ref)
+      if(f.sound)chime()
+    }else{
+      task.assisted=true
+      task.tried.push(i)
+      if(f.sound)chime('try')
+    }
+    save()
+  }
+  const more=tried.length>=2
+  const feedback=solved?q.explain:more?'Správnou možnost jsem ti označil. '+q.explain:(tried.length?'Zkus to znovu. ':'')+q.hint
+  const short=q.text&&q.text.length<16
+  const pictures=q.choices.every(v=>/\p{Extended_Pictographic}/u.test(v))
+  return <section className="gameBox task">
+    <div className="taskTitle">
+      <span className="taskAgent"><span className="miniBuddy"><Sprite id={solved?f.active+3:f.active}/></span>{task.repeat?'Opakování':q.skill}</span>
+      <span>{difficulty[ref.level]}</span>
+    </div>
+    <h1>{q.prompt} <button className="inlineVoice" aria-label="Přečíst otázku" onClick={()=>read(q.prompt)}><SpeakerHigh/></button></h1>
+    {q.text&&<div className={'questionText '+(short?'short':'')}>{q.text}
+      {ref.subject==='math'&&!short&&<button className="inlineVoice" aria-label="Přečíst příklad" onClick={()=>read(q.text)}><SpeakerHigh/></button>}
+    </div>}
+    {lang&&<button className="listen" onClick={()=>read(q.audio,'en-GB')}>
+      <SpeakerHigh size={30} weight="fill"/>{f.sound?'Přehrát znovu':'Přehrát anglicky'}
+    </button>}
+    <div className={'answers '+(pictures?'pictures':'')} style={{'--n':q.choices.length}}>{q.choices.map((choice,i)=>{
+      const right=i===q.correct&&(solved||more),miss=tried.includes(i)
+      return <button key={i} disabled={solved||miss} className={'choice '+(right?'right':miss?'wrong':'')} onClick={()=>answer(i)}>
+        {choice}{right&&<Check size={23}/>}
+      </button>
+    })}</div>
+    <div className={'feedback '+(solved?'success':'')} aria-live="polite">
+      {solved||assisted?<div><strong>{solved?(assisted?'A je to! +2 XP':'Správně! +5 XP')+(c.total%5===0?' a 1 sardinka':''):'Nápověda'}</strong>
+        <p>{feedback} <button className="inlineVoice" aria-label="Přečíst vysvětlení" onClick={()=>read(feedback)}><SpeakerHigh size={19}/></button></p>
+      </div>:<button className="secondary" onClick={()=>{task.assisted=true;save();if(f.sound&&k.grade===1)speak(q.hint)}}><Lightbulb/>Nápověda</button>}
+      {solved&&<button className="primary" onClick={next}>Další <ArrowRight/></button>}
+      {!solved&&!assisted&&<div className="fishTrail" title="Sardinka za každých pět úkolů">
+        {Array.from({length:5},(_,i)=><i key={i} className={i<c.total%5?'full':''}/>)}<Fish/>
+      </div>}
+    </div>
+  </section>
+}
+function beginStep(k,f){
+  const c=k.current
+  c.intro=false
+  silence()
+  if(subject(k)==='escape'){c.minigame=escapeRound();return}
+  c.task=freshTask(k)
+  if(f.sound){
+    if(k.grade===1&&c.task.q.skill==='Pořadí v angličtině')speak(c.task.q.prompt,'cs-CZ',c.task.q.audio)
+    else if(c.task.q.audio)speak(c.task.q.audio,'en-GB')
+    else if(k.grade===1)speak(c.task.q.prompt)
+  }
+}
+function nextTask(k,f){
+  silence()
+  const c=k.current
+  if(subject(k)==='en'&&!c.minigame&&c.counts.en%8===0){
+    c.task=null
+    c.minigame=pairs(k)
+    if(f.sound&&k.grade===1)speak('Poslechni si jednu vysílačku a najdi její obrázek.')
+  }else{
+    c.minigame=null
+    beginStep(k,f)
+  }
+}
+export function Training({f,k,save,go}){
+  const [paused,pause]=useState(false)
+  const [summary,setSummary]=useState(null)
+  const c=k.current
+  const id=c?subject(k):'done'
+  const active=useRef(Date.now())
+  const stop=()=>{silence();pause(true)}
+  useEffect(()=>{
+    const mark=()=>{active.current=Date.now()}
+    const visibility=()=>{if(document.hidden)stop()}
+    const key=e=>{mark();if(e.key==='Escape'&&!document.querySelector('dialog[open]'))stop()}
+    document.addEventListener('visibilitychange',visibility)
+    window.addEventListener('keydown',key)
+    window.addEventListener('pointerdown',mark)
+    return ()=>{
+      silence()
+      document.removeEventListener('visibilitychange',visibility)
+      window.removeEventListener('keydown',key)
+      window.removeEventListener('pointerdown',mark)
+    }
+  },[])
+  useEffect(()=>{
+    if(!c||paused||c.intro)return
+    active.current=Date.now()
+    const timer=setInterval(()=>{
+      if(document.hidden||Date.now()-active.current>75000){stop();return}
+      tick(k)
+      if(c.elapsed===duration){
+        silence()
+        finish(k)
+        setSummary(c)
+        if(f.sound)chime('win')
+      }else if(c.intro){
+        silence()
+        if(f.sound)chime('win')
+        window.scrollTo(0,0)
+      }
+      save()
+    },1000)
+    return ()=>clearInterval(timer)
+  },[paused,!!c?.intro,id])
+  if(summary)return <main className="wrap training">
+    <div className="gameBox victory">
+      <h1>Mise splněna!</h1>
+      <h2>{lessons[summary.lesson].title}</h2>
+      <p>Za 30 minut máš za sebou {summary.total} úkolů, z toho {summary.right} bez pomoci.</p>
+      <h2><Star weight="fill"/> +50 XP za misi <Fish/> {summary.fish} celkem</h2>
+      <div className="actions"><button className="primary" onClick={()=>go('base')}><House/>Do iglú</button>
+        <button className="secondary" onClick={()=>go('home')}>Mapa misí</button></div>
+    </div>
+  </main>
+  const part=segment(k)
+  return <main className="wrap training">
+    <div className="row gameHeader">
+      <div><small>{lessons[c.lesson].title}</small><h2>{names[id]}</h2></div>
+      <div className="topActions"><span className="countdown">{clock(duration-c.elapsed)}</span>
+        <Sound {...{f,save}}/><button className="circle" aria-label="Pozastavit" onClick={stop}><Pause weight="fill"/></button></div>
+    </div>
+    <div className="timeline">
+      {c.parts.map(({id:s,seconds},i)=>{
+        const Icon=steps[s],done=i<c.parts.findIndex(p=>p.id===id)
+        return <div key={s} className={s===id?'now':done?'past':''}>
+          {done?<Check size={19}/>:<Icon size={19}/>}<span>{names[s]}</span>{s===id?clock(part.left):seconds/60+' min'}
+          <i style={{width:(done?100:s===id?100-part.left*100/seconds:0)+'%'}}/>
+        </div>
+      })}
+    </div>
+    {c.intro?<Intro {...{k,f,save}} begin={()=>{beginStep(k,f);save()}}/>:
+      id==='escape'?<Escape {...{k,f,save,paused}}/>:
+      c.minigame?<Memory {...{k,f,save}} next={()=>{nextTask(k,f);save()}}/>:
+      <Task key={id+c.total+String(c.task.solved)} {...{k,f,save}} next={()=>{nextTask(k,f);save()}}/>}
+    <div className="gameFooter"><span><Star weight="fill"/> {k.xp} XP</span><span><Fish/> {k.fish}</span></div>
+    {paused&&<Pop title="Pauza" close={()=>pause(false)}>
+      <p>Čas stojí. Tvoje místo v misi je uložené.</p>
+      <button className="primary" onClick={()=>pause(false)}><Play weight="fill"/>Pokračovat</button>
+      <button className="secondary" onClick={()=>go('home')}><FloppyDisk/>Uložit a odejít</button>
+    </Pop>}
+  </main>
+}

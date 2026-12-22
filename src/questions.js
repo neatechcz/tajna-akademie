@@ -98,7 +98,7 @@ function arithmetic({grade, lesson, index, level}, random) {
     const seq = Array.from({length:4},(_,i)=>start+i*step)
     if (reverse) seq.reverse()
     const pos = level===3 ? int(1,2) : 3
-    const text = seq.map((v,i)=>i===pos?'?':v).join('   ·   ')
+    const text = seq.map((v,i)=>i===pos?'?':v).join(',  ')
     return {skill:'Číselné řady', prompt:'Doplň chybějící číslo.',text,
       hint:'Porovnej dvě sousední čísla. O kolik se liší?',
       explain:'Pokaždé '+(reverse?'odečti ':'přičti ')+step+'. Celá řada je '+seq.join(', ')+'.',

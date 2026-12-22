@@ -1,0 +1,74 @@
+.sectionTitle{margin:9px 0 23px}
+.sectionTitle h1{font-size:clamp(28px,4vw,42px)}
+.titleRow{margin:28px 0 16px}
+.titleRow p,.report p,.coop p{margin-top:7px}
+.panel,.word{padding:22px;border-radius:20px;border:1px solid var(--line);background:#192a4b}
+.room{position:relative;width:100%;aspect-ratio:2.9;background:url('/art/iglu.png') center 62%/cover;border-radius:23px;border:1px solid var(--line)}
+.room span{position:absolute;font-size:clamp(25px,4.6vw,65px);transform:translate(-50%,-50%);filter:drop-shadow(0 6px 6px #10162b66)}
+.shop,.badges,.metrics,.wordGrid,.formRow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.shop button,.word,.subjectSetting,.subjectSetting label,.price{display:flex;align-items:center;gap:12px}
+.shop .panel,.word{padding:17px;text-align:left;border-radius:15px;font-size:17px}
+.object{font-size:38px;line-height:1.2}
+.previewIcon{font-size:74px;text-align:center}
+.owned{opacity:1!important;box-shadow:inset 0 0 0 1px var(--mint)}
+.price,.word svg{margin-left:auto;color:var(--mint);font-size:15px;gap:6px;white-space:nowrap}
+.coop,.report{margin-top:20px}
+.coop .secondary{display:inline-flex;margin-top:18px;text-decoration:none;background:#295270;color:white}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.filters [aria-pressed=true]{color:var(--mint);border-color:var(--mint);background:#1d4055}
+.badges{grid-template-columns:repeat(5,minmax(0,1fr))}
+.badges .panel{text-align:center}
+.badges b{display:block;font-size:17px;margin:12px 0 4px}
+.badges svg{color:#8aa1c5}
+.earned svg,.earned small{color:var(--gold)}
+.word{font-size:19px}
+.metrics strong{font-size:32px;font-weight:950}
+.report summary{margin-top:14px;color:var(--mint);cursor:pointer}
+.skill{display:grid;gap:12px;grid-template-columns:2fr 1fr 2fr;margin-top:13px;font-size:15px;align-items:center}
+.skill progress{width:100%;accent-color:var(--mint)}
+.formRow{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:20px}
+.formRow label{display:grid;gap:7px}
+.settings select,.settings input:not([type=checkbox]){background:var(--bg);border:1px solid #41567b;color:white;padding:11px 12px;border-radius:11px;width:100%}
+.subjectSetting{border-top:1px solid var(--line);padding:16px 0}
+.subjectSetting label{min-width:215px}
+.subjectSetting svg{color:var(--mint)}
+.subjectSetting input{width:20px;height:20px;accent-color:var(--mint);margin:0}
+.subjectSetting select{width:210px;margin-left:auto}
+.settings p,.footnote{font-size:14px;margin-top:16px}
+@media(hover:hover){
+  .shop button:hover,.word:hover{border-color:var(--mint);background:#21385c}
+}
+@media(max-width:1100px){
+  .shop{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:850px){
+  .wordGrid,.badges,.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .room{aspect-ratio:1.8}
+  .formRow{grid-template-columns:1fr}
+  .subjectSetting{display:grid;grid-template-columns:1fr 1fr}
+  .subjectSetting label{min-width:0}
+  .subjectSetting select{width:100%;grid-column:span 2}
+}
+@media(max-width:600px){
+  .shop,.wordGrid,.badges,.metrics{gap:9px}
+  .panel,.word{padding:15px}
+  .sectionTitle .secondary{padding:8px;font-size:13px}
+  .filters .secondary{padding-inline:10px;font-size:14px}
+  .shop button.panel,.word{flex-direction:column;text-align:center;gap:6px;padding:12px 6px;font-size:16px}
+  .price,.word svg{margin-left:0}
+  .word svg{display:none}
+  .subjectSetting label{font-size:15px;gap:6px}
+}
+.decor{display:block;width:1.13em;aspect-ratio:1;background:url('/art/vybaveni.png') no-repeat;background-size:400% 200%;image-rendering:pixelated;margin:auto}
+.room .decor{width:1.4em}
+main>.sectionTitle:first-child{margin-top:32px}
+.shop button.panel{font-size:16px}
+.coop button.secondary{margin-right:12px;background:#224c61;color:var(--mint);border-color:#508490}
+.duo{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px}
+.duo h3{display:flex;gap:12px;align-items:center}
+.duo .answers{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 7px}
+.duo .choice{min-height:72px;font-size:26px}
+.duo .pictures .choice{font-size:38px}
+.duo .choice:nth-child(odd):last-child{grid-column:span 2}
+.duo strong{font-size:24px}
+.pop a.secondary{text-decoration:none}

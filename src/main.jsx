@@ -1,0 +1,122 @@
+import React,{useReducer,useState,useEffect} from 'react'
+import {createRoot} from 'react-dom/client'
+import {MapTrifold,House,Notebook,ShieldCheck,CaretDown,CheckCircle,Clock,ChartBar,Play,FlagPennant,IconContext,SpeakerHigh,Compass,ArrowRight} from '@phosphor-icons/react'
+import '@fontsource-variable/nunito'
+import './style.css'
+import {lessons} from './content'
+import {family,recommend,difficulty,level,start,plan,names} from './progress'
+import {Resources,Sound,Avatar,Landscape,Pop,pad,clock,steps} from './ui'
+import {speak,silence,chime} from './sound'
+import {Base,NotebookPage,Parents} from './family'
+import {Training} from './training'
+
+const storageKey='sardinka.akademie.v1'
+let data,readError=false
+try {
+  data=JSON.parse(localStorage.getItem(storageKey))||family()
+  if(data.version!==1||!Array.isArray(data.kids)||data.kids.length!==2)throw Error()
+}catch{ data=family();readError=true }
+const tabs=[['Mise',MapTrifold],['Moje iglú',House],['Deník',Notebook]]
+const pages=['home','base','notebook','parents']
+
+function Missions({f,k,index,select,play,save}){
+  const [info,setInfo]=useState(false)
+  const {title,intro}=lessons[index]
+  const session=k.current?.lesson===index?k.current:k.saved[index]
+  const parts=plan({...k,current:session})
+  const levels=parts.filter(p=>p.id!=='escape').map(p=>level(k,p.id))
+  const diff=levels.every(l=>l===levels[0])?difficulty[levels[0]]:'Podle předmětu'
+  const done=lessons.filter((_,i)=>k.done[i]).length
+  const alternate=index>0
+  return <>
+    <section className={'banner '+(alternate?'other':'')} aria-label="Vybraná mise">
+      {alternate?<div className="scenery"><Landscape i={index}/></div>:<div className="coverArt"/>}
+      <div className="bannerCopy" key={index}>
+        <div className="tag"><FlagPennant weight="fill" size={19}/> Mise {pad(index+1)}</div>
+        <h1>{title}</h1>
+        <p>{intro} <button aria-label="Přečíst zadání" className="inlineVoice" onClick={()=>{f.sound=true;save();speak(title+'. '+intro)}}><SpeakerHigh size={20}/></button></p>
+        <div className="meta"><span><Clock/>{session?clock(1800-session.elapsed)+' zbývá':'30 min'}</span><b>·</b><span><ChartBar weight="fill"/>{diff}</span></div>
+        <div className="actions"><button className="primary" onClick={play}><Play weight="fill"/>{session?'Pokračovat':k.done[index]?'Hrát znovu':'Spustit misi'}</button>
+        <button className="link" onClick={()=>setInfo(true)}>Plán mise <ArrowRight size={18}/></button></div>
+      </div>
+    </section>
+    <section className="map">
+      <div className="row"><h2><Compass weight="duotone"/>Mapa misí</h2><div className="progressLabel"><CheckCircle weight="fill" size={20}/>{done} z {lessons.length} splněno</div></div>
+      <div className="cards">
+        {lessons.map(({title},i)=>{
+          const progress=k.current?.lesson===i?k.current:k.saved[i]
+          return <button key={title} aria-pressed={i===index} className={'missionCard '+(i===index?'selected':'')} onClick={()=>{
+            silence();select(i)
+            if(innerWidth<740) window.scrollTo({top:0,behavior:'instant'})
+          }}>
+            <div className="thumb"><Landscape i={i}/><span className="number">{k.done[i]?<CheckCircle weight="fill"/>:pad(i+1)}</span></div>
+            <strong>{title}</strong>
+            {progress&&<span className="miniProgress"><i style={{width:progress.elapsed/18+'%'}}/></span>}
+          </button>
+        })}
+      </div>
+    </section>
+    {info&&<Pop title={'Plán mise · '+title} close={()=>setInfo(false)}>
+      {parts.map(({id,seconds})=>{const Icon=steps[id];return <div key={id} className="planLine"><Icon weight="duotone"/><b>{names[id]}</b><span>{seconds/60} min</span></div>})}
+      <p>Čas běží jen při hraní. Kdykoliv si můžeš dát pauzu. Za dokončení získáš 10 sardinek navíc.</p>
+      <button className="primary" onClick={play}><Play weight="fill"/>{session?'Pokračovat':'Spustit misi'}</button>
+    </Pop>}
+  </>
+}
+
+function App(){
+  const f=data,k=f.kids[f.active]
+  const [,refresh]=useReducer(v=>v+1,0)
+  const [page,setPage]=useState('home')
+  const [chooser,choose]=useState(false)
+  const [warn,setWarn]=useState(readError)
+  const [index,select]=useState(()=>recommend(k,lessons.length))
+  const save=()=>{
+    try{if(!readError)localStorage.setItem(storageKey,JSON.stringify(f))}
+    catch{setWarn(true)}
+    refresh()
+  }
+  const go=i=>{
+    silence()
+    if(page!=='home' && i==='home')select(recommend(k,lessons.length))
+    setPage(i);window.scrollTo(0,0)
+  }
+  useEffect(()=>{window.scrollTo(0,0)},[page])
+  const play=()=>{
+    start(k,index);if(f.sound)chime();save();go('training')
+  }
+  const props={f,k,save,go}
+  return <IconContext.Provider value={{size:23,weight:'bold'}}>
+    {warn&&<div role="alert" className="warning">Ukládání v prohlížeči není dostupné. Postup zůstane jen do zavření stránky.</div>}
+    {page==='training'?<Training {...props}/>:<>
+    <header>
+      <div className="wrap">
+        <button className="brand" onClick={()=>go('home')}>
+          <img src="./art/ikona-192.png" alt=""/>
+          <span>Operace <em>Sardinka</em><small>Tajná akademie</small></span>
+        </button>
+        <nav>{tabs.map(([label,Icon],i)=><button className="navTab" key={label} aria-current={page===pages[i]?'page':undefined} onClick={()=>go(pages[i])}><Icon weight={page===pages[i]?'fill':'bold'}/>{label}</button>)}</nav>
+        <div className="topActions"><Sound {...props}/><button className={'parents '+(page==='parents'?'active':'')} aria-label="Pro rodiče" onClick={()=>go('parents')}><ShieldCheck/><span>Pro rodiče</span></button></div>
+      </div>
+    </header>
+    <main className="wrap">
+      {page!=='parents'&&<div className="profileBar row">
+        <button className="agent" aria-label="Změnit agenta" onClick={()=>choose(true)}>
+          <Avatar id={f.active}/><div><strong>{k.name} <CaretDown size={16}/></strong><small>{k.grade}. třída <b>·</b> Úroveň {1+Math.floor(k.xp/100)}</small></div>
+        </button>
+        <Resources k={k}/>
+      </div>}
+      {page==='home'&&<Missions {...props} index={index} select={select} play={play}/>}
+      {page==='base'&&<Base {...props}/>}
+      {page==='notebook'&&<NotebookPage {...props}/>}
+      {page==='parents'&&<Parents {...props}/>}
+    </main>
+    {chooser&&<Pop title="Kdo dnes hraje?" close={()=>choose(false)}>
+      {f.kids.map((kid,i)=><button key={i} className={'chooseAgent '+(i===f.active?'on':'')} onClick={()=>{
+        f.active=i;choose(false);save();silence();select(recommend(kid,lessons.length))
+      }}><Avatar id={i}/><span>{kid.name}<small>{kid.grade}. třída</small></span>{i===f.active&&<CheckCircle weight="fill"/>}</button>)}
+    </Pop>}
+    </>}
+  </IconContext.Provider>
+}
+createRoot(document.getElementById('root')).render(<App/>)

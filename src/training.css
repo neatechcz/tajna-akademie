@@ -1,0 +1,112 @@
+.training{max-width:980px;padding-top:25px}
+.gameHeader h2{margin-top:3px}
+.countdown{margin-right:12px;font-size:23px;font-weight:940;font-variant-numeric:tabular-nums}
+.timeline,.gameFooter,.introTop,.taskTitle,.feedback,.controls{display:flex;align-items:center}
+.timeline{gap:9px;margin:22px 0}
+.timeline>div{flex:1;background:#162748;color:var(--soft);border-radius:11px;display:flex;align-items:center;gap:8px;position:relative;font-size:14px;padding:12px 14px;overflow:hidden;font-variant-numeric:tabular-nums}
+.timeline span{margin-right:auto}
+.timeline .now,.timeline .past{color:var(--mint);background:#193952}
+.timeline i{position:absolute;background:var(--mint);bottom:0;left:0;height:4px}
+.gameBox{display:flex;text-align:center;align-items:center;flex-direction:column;background:#192b50;border-radius:26px;padding:36px 36px 40px;border:1px solid #3c537b;box-shadow:0 6px #09132b;gap:22px}
+.gameBox h1{font-size:clamp(28px,3vw,39px);line-height:1.15}
+.gameBox p{font-size:18px}
+.gameBox.intro{gap:30px}
+.introTop{gap:25px;text-align:left;width:100%}
+.buddy{height:104px}
+.introTop p{margin-top:8px}
+.intro .wordGrid{width:100%;gap:12px}
+.intro .word{background:#101f3c;padding:14px 12px;border-radius:17px}
+.intro .word:hover{background:#21385c}
+.taskTitle,.feedback{width:100%;justify-content:space-between;gap:14px}
+.taskTitle{font-size:15px;color:var(--mint)}
+.taskTitle span:last-child{color:var(--soft)}
+.task .inlineVoice{padding:5px;line-height:1}
+.questionText{font-size:24px;line-height:1.45;max-width:720px;color:#fff4d3;white-space:pre-wrap}
+.questionText.short{font-size:42px;font-weight:950}
+.listen{display:flex;gap:10px;justify-content:center;align-items:center;padding:14px 24px;border-radius:20px;box-shadow:0 4px #339c9a;background:var(--mint);font-size:18px;color:#112843;font-weight:920}
+.answers,.pairs{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:15px;width:100%;margin:12px 0 8px}
+.choice,.pairs button,.controls button{position:relative;display:grid;place-items:center;min-height:110px;border-radius:19px;background:#eef5ff;color:var(--ink);box-shadow:0 5px #a5bada;border:3px solid transparent;font-size:clamp(19px,2.2vw,27px);line-height:1.15;font-weight:940;overflow-wrap:anywhere;padding:10px}
+.pictures .choice,.pairs button{font-size:clamp(42px,5vw,63px);min-height:133px}
+.choice.right,.pairs button[aria-pressed=true]{border-color:#24be89;background:#cbffdd;box-shadow:0 5px #24ae88;opacity:1}
+.choice.wrong,.pairs .miss{background:#ffdbd3;border-color:#ff987c;box-shadow:0 5px #c75959;opacity:.76}
+.choice.right svg{position:absolute;top:6px;right:6px;color:#138951}
+.feedback{text-align:left;min-height:70px}
+.feedback strong{font-weight:940;color:var(--gold);font-size:20px}
+.feedback.success strong{color:var(--mint)}
+.feedback p{font-size:17px;margin-top:3px}
+.feedback .primary{flex-shrink:0}
+.gameFooter{justify-content:center;gap:27px;margin:24px auto;color:var(--soft)}
+.gameFooter svg{color:#7acfff}
+.gameFooter img{margin-right:4px}
+.pairs{max-width:620px}
+.pairs button{min-height:95px;font-size:45px}
+.pairs button:disabled{opacity:.72}
+.gameBox.escape{padding:24px 12px;gap:13px}
+.board{width:min(100%,480px);position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));overflow:hidden;border-radius:15px;background:url('/art/pristav.png') center 74%/170% auto;border:4px solid #779bc5}
+.board>span{display:grid;place-items:center;aspect-ratio:1;border:1px solid #ffffff50;overflow:hidden;position:relative}
+.board .sprite{position:absolute;height:80%;max-width:100%}
+.board .homeCell{background:#88e8dbab;color:#237680}
+.board .fish{width:60%;height:auto}
+.board .crate{background:linear-gradient(45deg,transparent 42%,#c88a5d 42% 55%,transparent 55%),linear-gradient(-45deg,transparent 42%,#c88a5d 42% 55%,transparent 55%),#895134;box-shadow:inset 0 0 0 4px #dca078;border:2px solid #70402b;border-radius:9px}
+.controls{gap:10px;margin-bottom:8px}
+.controls button{min-height:48px;width:58px;border-radius:14px;padding:6px}
+.victory{padding-top:32%;background:linear-gradient(transparent 25%,#192b50 62%),url('/art/iglu.png') top center/100% auto no-repeat,#192b50}
+.victory .actions{flex-wrap:wrap;justify-content:center}
+@media(hover:hover){
+  .choice:hover:not(:disabled),.pairs button:hover:not(:disabled),.controls button:hover{border-color:var(--gold);transform:translateY(-3px)}
+  .listen:hover{background:#97feed}
+}
+@media(max-width:850px){
+  .timeline>div{font-size:13px;gap:5px;padding:10px 6px}
+  .gameBox{padding:23px 20px 28px}
+  .intro .wordGrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .intro .word{flex-direction:column;justify-content:center;text-align:center}
+  .intro .word svg{display:none}
+}
+@media(max-width:740px){
+  .training{padding-top:16px}
+  .timeline{gap:6px;margin:14px 0}
+  .timeline>div{justify-content:center}
+  .timeline span{display:none}
+  .gameHeader h2{font-size:19px}
+  .gameHeader .circle{width:40px;min-height:40px}
+  .countdown{font-size:18px;margin-right:2px}
+  .gameBox.intro,.gameBox{gap:16px;padding:21px 14px 24px}
+  .introTop{gap:12px}
+  .buddy{height:70px}
+  .gameBox h1{font-size:24px}
+  .gameBox p{font-size:15px}
+  .gameBox .word{padding:12px 3px;gap:5px;font-size:15px}
+  .intro .wordGrid{gap:7px;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .intro .word{flex-direction:row;text-align:left}
+  .intro .word .object{font-size:25px}
+  .intro .word small{font-size:13px}
+  .answers{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:6px 0}
+  .choice{min-height:66px;padding:6px;font-size:20px}
+  .pictures .choice{min-height:87px}
+  .answers .choice:last-child:nth-child(odd){grid-column:span 2}
+  .feedback{flex-wrap:wrap;min-height:46px}
+  .feedback .primary{width:100%;min-height:45px}
+  .questionText{font-size:20px}
+  .questionText.short{font-size:34px}
+  .gameFooter{margin:19px auto}
+  .pairs{gap:10px}
+  .pairs button{font-size:32px;min-height:74px;padding:4px}
+  .victory{padding-top:48%}
+  .victory h2{font-size:18px}
+}
+.taskAgent,.fishTrail{display:flex;align-items:center;gap:12px}
+.miniBuddy{height:60px;display:inline-flex}
+.success{animation:arrive .22s}
+.task{padding-top:22px}
+.fishTrail{gap:7px}
+.fishTrail i{width:13px;height:13px;border:2px solid #829dc9;border-radius:50%}
+.fishTrail i.full{background:var(--gold);border-color:#ffdf89}
+.fishTrail img{margin-left:5px}
+@media(max-width:740px){
+  .miniBuddy{height:42px}
+  .task{padding-top:14px}
+  .taskTitle{font-size:13px}
+  .fishTrail{gap:5px}
+  .fishTrail i{width:10px;height:10px}
+}

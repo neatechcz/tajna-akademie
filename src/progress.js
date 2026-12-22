@@ -6,7 +6,7 @@ export const duration = 1800
 function profile(name, grade) {
   return {
     name, grade, current:null, saved:{}, done:{}, history:[], skills:{}, words:{},
-    xp:0, fish:0, enabled:{en:true,math:true,read:true}, priority:null,
+    xp:0, fish:0, earned:0, enabled:{en:true,math:true,read:true}, priority:null,
     manual:{en:0,math:0,read:0}, auto:{en:2,math:2,read:2},
     runs:{en:0,math:0,read:0}, pending:[], assigned:null
   }
@@ -84,6 +84,7 @@ export function tick(k){
   }
 }
 export function grant(k,amount=1){
+  k.earned=(k.earned??k.fish)+amount
   k.fish+=amount
   k.current.fish+=amount
 }
@@ -111,6 +112,7 @@ export function record(k,q,independent,ref=null,now=Date.now()){
     word.total++
     word.right+=Number(independent)
     word.streak=independent?word.streak+1:0
+    if(word.streak>=3)word.mastered=true
   }
   if(!ref)return
   const key=q.word||[s,ref.seed,ref.index,ref.lesson].join('_')

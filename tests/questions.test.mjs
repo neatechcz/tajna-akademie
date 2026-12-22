@@ -58,15 +58,18 @@ test('different seeds vary the order and do not vary the mission', () => {
 test('arithmetic formulae have the advertised value', () => {
   const operations = {'+':(a,b)=>a+b,'−':(a,b)=>a-b,'×':(a,b)=>a*b,':':(a,b)=>a/b}
   let count = 0
+  const seen=new Set()
   for (let index = 0; index<2000; index++) {
-    const q=question({grade:index%2?1:3,lesson:index%6,level:1+(index%3),subject:'math',index,seed:index*391})
+    const q=question({grade:index%2?1:3,lesson:Math.floor(index/11)%6,level:1+(index%3),subject:'math',index,seed:index*391})
     const parts=q.text.match(/^(\d+) ([+−×:]) (\d+) = \?$/)
     if (!parts) continue
     const [,a,op,b] = parts
     assert.equal(Number(q.choices[q.correct]),operations[op](+a,+b),q.text)
+    seen.add(op)
     count++
   }
   assert.ok(count>250)
+  assert.deepEqual(seen,new Set(Object.keys(operations)))
 })
 
 test('reading instructions describe the requested role and never rely on gender or body ownership',()=>{
@@ -88,4 +91,9 @@ test('each mission includes a calculation tied to its own location or cargo', ()
       assert.ok(group.some(q=>q.text.includes(key)),key)
     }
   }
+})
+
+test('sequences cannot be mistaken for multiplication',()=>{
+  const q=question({grade:1,subject:'math',lesson:0,index:3,level:2,seed:123})
+  assert.doesNotMatch(q.text,/·/)
 })
