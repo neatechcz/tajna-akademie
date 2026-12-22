@@ -5,6 +5,7 @@ import {names,subjects,week,difficulty,level,adjust,buy} from './progress'
 import {Fish,Pop,steps} from './ui'
 import {speak,chime} from './sound'
 import {Duo} from './duo'
+import {Transfer} from './transfer'
 import './family.css'
 
 const items=[
@@ -25,8 +26,8 @@ export function Base({f,k,save}){
   const [music,setMusic]=useState(false)
   const [duo,setDuo]=useState(false)
   return <>
-    <div className="row sectionTitle"><h1>Naše iglú</h1><button className="secondary" onClick={()=>setMusic(!music)}><Headphones/>{music?'Vypnout hudbu':'Pustit hudbu'}</button></div>
-    {music&&<audio loop autoPlay src="./sounds/operace-sardinka.mp3" ref={el=>{if(el)el.volume=.35}}/>}
+    <div className="row sectionTitle"><h1>Naše iglú</h1><button className="secondary" onClick={()=>{if(!music){f.sound=true;save()}setMusic(!music)}}><Headphones/>{music?'Vypnout hudbu':'Pustit hudbu'}</button></div>
+    {music&&<audio muted={!f.sound} loop autoPlay src="./sounds/operace-sardinka.mp3" ref={el=>{if(el)el.volume=.35}}/>}
     <div className="room" aria-label="Společná základna">
       {items.filter(([id])=>f.decor.includes(id)).map(([id,label,icon,,x,y])=><span key={id} role="img" aria-label={label} style={{left:x+'%',top:y+'%'}}><Decor id={icon}/></span>)}
     </div>
@@ -96,8 +97,9 @@ export function Parents({k,f,save}){
     <div className="titleRow"><h2><Clock/>Posledních 7 dní</h2></div>
     <div className="metrics">{metrics.map(([label,value])=><div className="panel" key={label}><small>{label}</small><strong>{value}</strong></div>)}</div>
     <div className="report panel">
-      <h3>{weekly.total?'Jak se daří':'Čekáme na první úkoly'}</h3>
-      <p>{weekly.total?'Samostatně vyřešeno '+weekly.right+' z '+weekly.total+' úkolů za poslední týden.':'Až dítě začne hrát, uvidíš tu přehled odpovědí a doporučení pro další trénink.'}</p>
+      <h3>{weekly.total?'Jak se daří':all.length?'Poslední týden bez úkolů':'Čekáme na první úkoly'}</h3>
+      <p>{weekly.total?'Samostatně vyřešeno '+weekly.right+' z '+weekly.total+' úkolů za poslední týden.':all.length?'K rozehraným misím se dá kdykoliv vrátit.':'Až dítě začne hrát, uvidíš tu přehled odpovědí a doporučení pro další trénink.'}</p>
+      {all.length>0&&<h3 style={{marginTop:20}}>Celkový přehled</h3>}
       {difficultyAreas.length>0&&<p>Příště se zaměřte na {difficultyAreas.join(', ').toLocaleLowerCase('cs')}.</p>}
       {challenging.length>0&&<p>K zopakování se hodí {challenging.slice(0,8).join(', ')}.</p>}
       {all.length>0&&<details><summary>Dovednosti a úspěšnost bez pomoci</summary>
@@ -124,8 +126,8 @@ export function Parents({k,f,save}){
           </select>
         </div>
       })}
-      <p>Automatický režim začíná na střední. Po pěti úkolech bez pomoci úroveň zvýší, po dvou s pomocí ji sníží. Nahrávku lze přehrávat bez omezení.</p>
+      <p>Automatický režim začíná na střední. Po pěti samostatně vyřešených úkolech v řadě úroveň zvýší. Po dvou s pomocí v řadě ji sníží. Nahrávku lze přehrávat bez omezení.</p>
     </div>
-    <p className="footnote">Oba profily a společné iglú se ukládají v tomto prohlížeči na tomto zařízení.</p>
+    <Transfer f={f} save={save}/>
   </>
 }

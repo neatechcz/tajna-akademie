@@ -78,3 +78,12 @@ test('shared purchases cost once and require funds',()=>{
  assert.equal(buy(f,1,'lamp',8),false)
  assert.equal(b.fish,12)
 })
+test('a manual setting leaves incompatible revisions for later and finds eligible ones',()=>{
+ const [k]=init().kids
+ k.current.elapsed=720
+ k.pending=[1,3].map(level=>({ref:{level},subject:'math',due:0,after:0}))
+ adjust(k,'math',3)
+ assert.equal(review(k).ref.level,3)
+ adjust(k,'math',0)
+ assert.equal(review(k).ref.level,1)
+})

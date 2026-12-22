@@ -28,3 +28,5 @@ Prvňák ve čtení skládá slabiky, páruje obrázky a slova a čte krátké v
 5. Ověř obsah přes `node --test tests/questions.test.mjs` a sestav aplikaci přes `npm run build`. Při přidání celé nové mise rozšiř také sadu ilustrací na mapě, seznam názvů v testech a místní slovní úlohu.
 
 Učivo měň ideálně mezi výpravami. Už uložené odkazy na opakování pracují s pořadím otázek. Změna počtu slovíček může ovlivnit, kterou konkrétní otázku dítě při opakování dostane.
+
+České nahrávky základních pokynů a nápověd se doplní příkazem `node scripts/voice-cs.mjs` s českým hlasem Zuzana. Anglické nahrávky používají hlas Daniel. Novou verzi ověř pro oba ročníky. Při větší změně obsahu si v rodičovském přehledu nejprve ulož zálohu.

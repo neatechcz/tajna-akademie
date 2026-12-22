@@ -128,7 +128,8 @@ function skillCount(k,s){
 }
 export function review(k,now=Date.now()){
   const s=subject(k), n=skillCount(k,s)
-  return k.pending.find(r=>r.subject===s && r.due<=now && r.after<=n)??null
+  return k.pending.find(r=>r.subject===s && r.due<=now && r.after<=n
+    && (s==='en'||!k.manual[s]||k.manual[s]===r.ref.level))??null
 }
 export function finish(k){
   const c=k.current

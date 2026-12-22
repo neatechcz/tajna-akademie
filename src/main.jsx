@@ -9,12 +9,13 @@ import {Resources,Sound,Avatar,Landscape,Pop,pad,clock,steps} from './ui'
 import {speak,silence,chime} from './sound'
 import {Base,NotebookPage,Parents} from './family'
 import {Training} from './training'
+import {parseBackup} from './backup'
 
 const storageKey='sardinka.akademie.v1'
-let data,readError=false
+let data,lastSaved,readError=false
 try {
-  data=JSON.parse(localStorage.getItem(storageKey))||family()
-  if(data.version!==1||!Array.isArray(data.kids)||data.kids.length!==2)throw Error()
+  lastSaved=localStorage.getItem(storageKey)
+  data=lastSaved?parseBackup(lastSaved):family()
 }catch{ data=family();readError=true }
 const tabs=[['Mise',MapTrifold],['Moje iglú',House],['Deník',Notebook]]
 const pages=['home','base','notebook','parents']
@@ -70,11 +71,32 @@ function App(){
   const [page,setPage]=useState('home')
   const [chooser,choose]=useState(false)
   const [warn,setWarn]=useState(readError)
+  const [stale,conflict]=useState(false)
+  useEffect(()=>{
+    const onStorage=e=>{
+      if((!e.key||e.key===storageKey)&&e.newValue!==lastSaved){
+        silence()
+        conflict(true)
+      }
+    }
+    window.addEventListener('storage',onStorage)
+    return ()=>window.removeEventListener('storage',onStorage)
+  },[])
   const [index,select]=useState(()=>recommend(k,lessons.length))
-  const save=()=>{
-    try{if(!readError)localStorage.setItem(storageKey,JSON.stringify(f))}
-    catch{setWarn(true)}
+  const save=(snapshot=f)=>{
+    try{
+      if(!readError||snapshot!==f){
+        if(localStorage.getItem(storageKey)!==lastSaved){
+          silence();conflict(true);return
+        }
+        const value=JSON.stringify(snapshot)
+        localStorage.setItem(storageKey,value)
+        lastSaved=value
+      }
+    }
+    catch{setWarn(true);refresh();return false}
     refresh()
+    return true
   }
   const go=i=>{
     silence()
@@ -85,6 +107,11 @@ function App(){
   const play=()=>{
     start(k,index);if(f.sound)chime();save();go('training')
   }
+  if(stale)return <main className="wrap training"><section className="gameBox">
+    <h1>Hra pokračuje jinde</h1>
+    <p>V jiné záložce se změnil postup. Až tam hru pozastavíš, můžeš pokračovat tady.</p>
+    <button className="primary" onClick={()=>location.reload()}>Načíst aktuální postup</button>
+  </section></main>
   const props={f,k,save,go}
   return <IconContext.Provider value={{size:23,weight:'bold'}}>
     {warn&&<div role="alert" className="warning">Ukládání v prohlížeči není dostupné. Postup zůstane jen do zavření stránky.</div>}
