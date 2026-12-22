@@ -27,7 +27,11 @@ export function plan(kid){
   }),{id:'escape',seconds:180}]
 }
 export function recommend(kid,count){
-  return kid.assigned ?? kid.current?.lesson ?? Array.from({length:count},(_,i)=>i).find(i=>!kid.done[i]) ?? 0
+  const ids=Array.from({length:count},(_,i)=>i)
+  return kid.assigned ?? kid.current?.lesson ?? ids.find(i=>kid.saved[i]) ?? ids.find(i=>!kid.done[i]) ?? 0
+}
+export function missionSession(kid,lesson){
+  return kid.current?.lesson===lesson?kid.current:kid.saved[lesson]
 }
 export function start(kid,lesson){
   if(kid.current?.lesson===lesson)return
@@ -84,7 +88,8 @@ export function tick(k){
   const before=subject(k)
   k.current.elapsed++
   daily(k).seconds++
-  if(subject(k)!==before){
+  // Keep the last escape score until finish() collects it on this same tick.
+  if(k.current.elapsed<duration && subject(k)!==before){
     k.current.task=null
     k.current.intro=true
     k.current.minigame=null
@@ -142,6 +147,8 @@ export function finish(k){
   const c=k.current
   if(!c||c.elapsed<duration||!c.total)return false
   k.done[c.lesson]=(k.done[c.lesson]||0)+1
+  k.results??={}
+  k.results[c.lesson]={parts:c.parts,counts:c.counts,returns:c.minigame?.round??0}
   if(k.assigned===c.lesson) k.assigned=null
   daily(k).completed++
   grant(k,10)

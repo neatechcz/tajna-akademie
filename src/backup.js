@@ -24,14 +24,19 @@ function checkMemory(m){
   for(const i of [m.selected,m.miss])if(i!=null)check(position(i,4)&&!m.solved.includes(i))
 }
 
-function checkSession(c,grade){
-  check(lesson(c.lesson)&&integer(c.elapsed)&&c.elapsed<duration&&integer(c.seed))
-  check(typeof c.intro==='boolean'&&Array.isArray(c.parts)&&c.parts.length>=2)
+function checkParts(c){
+  check(Array.isArray(c.parts)&&c.parts.length>=2)
   check(c.parts.at(-1).id==='escape'&&c.parts.at(-1).seconds===180)
   check(unique(c.parts.map(p=>p.id)))
   check(c.parts.slice(0,-1).every(p=>subjects.includes(p.id)&&integer(p.seconds)&&p.seconds>0))
   check(c.parts.reduce((n,p)=>n+p.seconds,0)===duration)
-  check(subjects.every(s=>integer(c.counts[s]))&&[c.total,c.right,c.fish].every(integer))
+  check(subjects.every(s=>integer(c.counts[s])))
+}
+
+function checkSession(c,grade){
+  check(lesson(c.lesson)&&integer(c.elapsed)&&c.elapsed<duration&&integer(c.seed))
+  check(typeof c.intro==='boolean'&&[c.total,c.right,c.fish].every(integer))
+  checkParts(c)
   if(c.fresh!=null)check(subjects.every(s=>integer(c.fresh[s])&&c.fresh[s]<=c.counts[s]))
   if(c.intro)return
   const s=subject({current:c})
@@ -70,6 +75,13 @@ export function parseBackup(raw){
       if(p.subject==='en')check(word(p.ref.lesson,p.word)&&p.key===p.word)
     }
     check(Object.values(k.done).every(integer))
+    if(k.results!=null){
+      check(typeof k.results==='object'&&!Array.isArray(k.results))
+      for(const [key,result] of Object.entries(k.results)){
+        check(lesson(Number(key))&&String(Number(key))===key&&k.done[key]>0&&integer(result.returns))
+        checkParts(result)
+      }
+    }
     check([k.words,k.skills].every(group=>Object.values(group).every(v=>integer(v.total)&&integer(v.right))))
     if(k.current)checkSession(k.current,k.grade)
     for(const [key,c] of Object.entries(k.saved)){

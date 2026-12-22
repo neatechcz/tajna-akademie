@@ -96,6 +96,8 @@ try{
       const k=await kid()
       assert.equal(k.current,null)
       assert.equal(k.done[lesson],1)
+      assert.deepEqual(k.results[lesson].counts,{en:8,math:4,read:3})
+      assert.equal(k.results[lesson].returns,rounds)
       assert.equal(k.xp,before.xp+125)
       assert.equal(k.fish,before.fish+3+1+rounds+10)
       assert.equal(k.history[0].seconds,(lesson+1)*1800)

@@ -1,17 +1,19 @@
 import React,{useReducer,useState,useEffect,useRef} from 'react'
 import {createRoot} from 'react-dom/client'
-import {MapTrifold,House,Notebook,ShieldCheck,CaretDown,CheckCircle,Clock,ChartBar,Play,FlagPennant,IconContext,SpeakerHigh,Compass,ArrowRight} from '@phosphor-icons/react'
+import {MapTrifold,House,Notebook,ShieldCheck,CaretDown,CheckCircle,Play,FlagPennant,IconContext,SpeakerHigh,Compass,ArrowRight} from '@phosphor-icons/react'
 import '@fontsource-variable/nunito'
 import './style.css'
 import {lessons} from './content'
-import {recommend,difficulty,level,start,plan,names} from './progress'
-import {Resources,Sound,Avatar,Landscape,Pop,pad,clock,steps} from './ui'
+import {recommend,difficulty,level,start,missionSession,segment,names,duration} from './progress'
+import {Resources,Sound,Avatar,Landscape,Pop,pad} from './ui'
 import {speak,silence,chime} from './sound'
 import {Base,NotebookPage,Parents} from './family'
 import {Training} from './training'
 import {openProgress,storageKey} from './storage'
 import {createCloud} from './cloud'
 import {CloudNotice} from './cloud-panel'
+import {missionOverview} from './mission-overview'
+import {MissionTag,MissionRoute,PlanDetails} from './mission-plan'
 import {watchUpdates} from './updates'
 
 const build=document.querySelector('meta[name="akademie-build"]')?.content
@@ -28,21 +30,25 @@ const pages=['home','base','notebook','parents']
 function Missions({f,k,index,select,play,save}){
   const [info,setInfo]=useState(false)
   const {title,intro}=lessons[index]
-  const session=k.current?.lesson===index?k.current:k.saved[index]
-  const parts=plan({...k,current:session})
-  const levels=parts.filter(p=>p.id!=='escape').map(p=>level(k,p.id))
+  const view=missionOverview(k,index)
+  const {session,wins}=view
+  const label=session?'Pokračovat':wins?'Hrát znovu':'Spustit misi'
+  const levels=(view.replayPlan||view.rows).filter(p=>p.id!=='escape').map(p=>level(k,p.id))
   const diff=levels.every(l=>l===levels[0])?difficulty[levels[0]]:'Podle předmětu'
   const done=lessons.filter((_,i)=>k.done[i]).length
   const alternate=index>0
+  const brief=<p>{intro} <button aria-label="Přečíst zadání" className="inlineVoice" onClick={()=>{f.sound=true;save();speak(title+'. '+intro)}}><SpeakerHigh size={20}/></button></p>
+  const launch=<button className="primary" onClick={play}><Play weight="fill"/>{label}</button>
+  const showStatus=done>0||k.current||Object.keys(k.saved).length>0
   return <>
     <section className={'banner '+(alternate?'other':'')} aria-label="Vybraná mise">
       {alternate?<div className="scenery"><Landscape i={index}/></div>:<div className="coverArt"/>}
       <div className="bannerCopy" key={index}>
-        <div className="tag"><FlagPennant weight="fill" size={19}/> Mise {pad(index+1)}</div>
+        <div className="tag"><FlagPennant weight="fill" size={19}/> Mise {pad(index+1)}<MissionTag view={view}/></div>
         <h1>{title}</h1>
-        <p>{intro} <button aria-label="Přečíst zadání" className="inlineVoice" onClick={()=>{f.sound=true;save();speak(title+'. '+intro)}}><SpeakerHigh size={20}/></button></p>
-        <div className="meta"><span><Clock/>{session?clock(1800-session.elapsed)+' zbývá':'30 min'}</span><b>·</b><span><ChartBar weight="fill"/>{diff}</span></div>
-        <div className="actions"><button className="primary" onClick={play}><Play weight="fill"/>{session?'Pokračovat':k.done[index]?'Hrát znovu':'Spustit misi'}</button>
+        {!session&&!wins&&brief}
+        <MissionRoute view={view} diff={diff}/>
+        <div className="actions">{launch}
         <button className="link" onClick={()=>setInfo(true)}>Plán mise <ArrowRight size={18}/></button></div>
       </div>
     </section>
@@ -50,22 +56,25 @@ function Missions({f,k,index,select,play,save}){
       <div className="row"><h2><Compass weight="duotone"/>Mapa misí</h2><div className="progressLabel"><CheckCircle weight="fill" size={20}/>{done} z {lessons.length} splněno</div></div>
       <div className="cards">
         {lessons.map(({title},i)=>{
-          const progress=k.current?.lesson===i?k.current:k.saved[i]
+          const progress=missionSession(k,i)
           return <button key={title} aria-pressed={i===index} className={'missionCard '+(i===index?'selected':'')} onClick={()=>{
             silence();select(i)
             if(innerWidth<740) window.scrollTo({top:0,behavior:'instant'})
           }}>
             <div className="thumb"><Landscape i={i}/><span className="number">{k.done[i]?<CheckCircle weight="fill"/>:pad(i+1)}</span></div>
             <strong>{title}</strong>
-            {progress&&<span className="miniProgress"><i style={{width:progress.elapsed/18+'%'}}/></span>}
+            {showStatus&&<small className={'mapStatus '+(progress?'now':k.done[i]?'done':'')}>
+              {progress?<><Play size={12} weight="fill"/>{names[segment({current:progress}).id]}</>:k.done[i]?'Splněno':'Nová mise'}
+            </small>}
+            {progress&&<span className="miniProgress"><i style={{width:progress.elapsed*100/duration+'%'}}/></span>}
           </button>
         })}
       </div>
     </section>
     {info&&<Pop title={'Plán mise · '+title} close={()=>setInfo(false)}>
-      {parts.map(({id,seconds})=>{const Icon=steps[id];return <div key={id} className="planLine"><Icon weight="duotone"/><b>{names[id]}</b><span>{seconds/60} min</span></div>})}
-      <p>Čas běží jen při hraní. Kdykoliv si můžeš dát pauzu. Za dokončení získáš 10 sardinek navíc.</p>
-      <button className="primary" onClick={play}><Play weight="fill"/>{session?'Pokračovat':'Spustit misi'}</button>
+      <PlanDetails view={view} diff={diff}/>
+      {(session||!!wins)&&<div className="planBrief">{brief}</div>}
+      {launch}
     </Pop>}
   </>
 }
@@ -105,7 +114,9 @@ function App(){
   }
   const go=i=>{
     silence()
-    if(page!=='home' && i==='home')select(recommend(k,lessons.length))
+    if(page!=='home' && i==='home'){
+      select(page==='training'&&k.current?k.current.lesson:recommend(k,lessons.length))
+    }
     setPage(i);window.scrollTo(0,0)
   }
   useEffect(()=>{window.scrollTo(0,0)},[page])
