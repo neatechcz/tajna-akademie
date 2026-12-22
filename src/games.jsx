@@ -1,23 +1,10 @@
 import React,{useEffect} from 'react'
 import {CaretLeft,CaretRight,CaretUp,CaretDown,House,SpeakerHigh,Check,Trophy,ArrowRight} from '@phosphor-icons/react'
-import {lessons} from './content'
 import {escapeRound,step,patrol,walls} from './escape'
 import {grant} from './progress'
 import {Sprite,Fish} from './ui'
 import {chime,speak} from './sound'
 
-export function pairs(k){
-  const c=k.current
-  const offset=(c.counts.en/8-1)*4
-  const available=lessons[c.lesson].words
-  const words=[0,1,2,3].map(i=>available[(offset+i)%available.length])
-  const order=[0,1,2,3]
-  for(let i=3;i>0;i--){
-    const j=Math.floor(Math.random()*(i+1))
-    ;[order[i],order[j]]=[order[j],order[i]]
-  }
-  return {words,order,solved:[],selected:null,miss:null}
-}
 export function Memory({k,f,save,next}){
   const game=k.current.minigame
   const sound=i=>{

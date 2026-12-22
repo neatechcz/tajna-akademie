@@ -79,7 +79,7 @@ export function NotebookPage({k,f,save}){
   </>
 }
 
-export function Parents({k,f,save,before,ready}){
+export function Parents({k,f,save,before,ready,pickPlayer}){
   const [which,setWhich]=useState(f.active)
   const kid=f.kids[which]
   const weekly=week(kid)
@@ -93,7 +93,9 @@ export function Parents({k,f,save,before,ready}){
   return <>
     <div className="sectionTitle"><h1>Pro rodiče</h1></div>
     <div className="filters">{f.kids.map((child,i)=>
-      <button key={i} className="secondary" aria-pressed={which===i} onClick={()=>setWhich(i)}>{child.name} · {child.grade}. třída</button>)}</div>
+      <button key={i} className="secondary" aria-pressed={which===i} onClick={()=>setWhich(i)}>{child.name} · {child.grade}. třída</button>)}
+      <button className="secondary playProfile" onClick={()=>pickPlayer(which)}><GameController/>Hrát jako {kid.name}</button>
+    </div>
     <div className="titleRow"><h2><Clock/>Posledních 7 dní</h2></div>
     <div className="metrics">{metrics.map(([label,value])=><div className="panel" key={label}><small>{label}</small><strong>{value}</strong></div>)}</div>
     <div className="report panel">

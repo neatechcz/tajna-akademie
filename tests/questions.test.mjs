@@ -38,7 +38,11 @@ test('reproducible, playable, explained questions at all grades and levels', () 
           assert.ok(available.has(q.audio),q.audio)
           const w = terms.find(t => t.en===q.word)
           assert.ok(w)
-          assert.ok([w.emoji, w.cs, w.en].includes(q.choices[q.correct]))
+          if(q.skill==='Doplňování písmen'){
+            assert.equal(grade,3)
+            assert.equal(q.text.replace('_',q.choices[q.correct]),w.emoji+'  '+w.en)
+            assert.ok(q.choices.every(c=>/^[a-z]$/.test(c)))
+          }else assert.ok([w.emoji, w.cs, w.en].includes(q.choices[q.correct]))
           if (grade===1) assert.ok(q.choices.every(c=>terms.some(t=>t.emoji===c)))
           covered.add(q.word)
         }

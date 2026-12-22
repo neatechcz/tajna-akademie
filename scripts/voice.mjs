@@ -1,10 +1,10 @@
 import { audioLines, question } from '../src/questions.js'
-import { lessons, clues } from '../src/content.js'
+import { lessons, clues, englishIntro, dispatches } from '../src/content.js'
 import { execFileSync } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
 
 const english = new Set([...audioLines, 'First', 'Then', 'Where is', 'Find'])
-const czech = new Set([...Object.values(clues), ...lessons.map(l => l.title+'. '+l.intro),
+const czech = new Set([...Object.values(englishIntro),...dispatches.flatMap(d=>d.tasks.map(t=>t[4])),...Object.values(clues), ...lessons.map(l => l.title+'. '+l.intro),
   'Poslechni si slovíčka. Potom podle hlasu vybereš správný obrázek.',
   'Spočítej zásoby a vyřeš číselné zámky. Když se zasekneš, použij žárovku.',
   'Přečti si zprávu a vyber odpověď. S pokyny ti pomůže reproduktor.',
@@ -19,11 +19,11 @@ for (const {words} of lessons) {
     czech.add('Nejdřív '+w.cs+', potom '+words[(i+1)%words.length].cs+'.')
   }
 }
-for(const grade of [1,3]) for(const subject of ['en','math','read']) for(const level of [1,2,3]) {
+for(const lesson of lessons.keys()) for(const grade of [1,3]) for(const subject of ['en','math','read']) for(const level of [1,2,3]) {
   for(let index=0;index<160;index++) {
-    const q=question({subject,level,index,lesson:0,grade,seed:123})
+    const q=question({subject,level,index,lesson,grade,seed:123})
     if(!/\d/.test(q.prompt)) czech.add(q.prompt)
-    if(subject==='math' && !/\d/.test(q.hint)) czech.add(q.hint)
+    if(!/\d/.test(q.hint)) czech.add(q.hint)
   }
 }
 for (const [lang, lines, path] of [['en', english, 'src/voice.json'], ['cs', czech, 'src/voice-cs.json']]) {

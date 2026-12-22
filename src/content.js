@@ -37,21 +37,21 @@ export const lessons = [
 
 // Short oral clues let a new reader use a hint without spelling out the answer.
 export const clues = {
-  fish:'Má ploutve a šupiny.', hat:'Zahřeje tě na hlavě.', penguin:'Je to pták ve fraku. Létat neumí.',
-  seal:'Nosí u nás strážní čepici a má dlouhé vousy.', boat:'Pluje po vodě a má plachtu.',
+  fish:'Má ploutve a šupiny.', hat:'Nosíš ji na hlavě. Vpředu má kšilt.', penguin:'Je to pták ve fraku. Létat neumí.',
+  seal:'Má dlouhé vousy a místo nohou ploutve. Odpočívá na ledě.', boat:'Pluje po vodě a má plachtu.',
   key:'Odemkne zámek.', bucket:'Má ucho a nosíme v něm vodu.', scarf:'Omotáš si ji kolem krku.',
   apple:'Kulaté ovoce s jádřincem.', banana:'Podlouhlé ovoce se žlutou slupkou.',
   carrot:'Oranžová zelenina s natí.', cheese:'Vyrábí se z mléka a někdy má díry.',
   bread:'Pečeme ho z těsta a krájíme na krajíce.', egg:'Snáší ho slepice.',
   strawberry:'Červené ovoce s drobnými semínky na povrchu.', tomato:'Červený plod, ze kterého děláme kečup.',
   book:'Má hodně stránek.', box:'Balíme do ní zásilky.', pencil:'Můžeš ji ořezat a psát s ní.',
-  chair:'Má opěradlo a sedíme na ní.', clock:'Ukazují čas.', mirror:'Uvidíš v něm svůj obličej.',
+  chair:'Má opěradlo a sedíme na ní.', clock:'Mají ciferník a ručičky. Ukazují čas.', mirror:'Uvidíš v něm svůj obličej.',
   bell:'Cinká, když s ním zatřeseš.', door:'Mají kliku a můžeš jimi projít.',
   whale:'Obrovský mořský savec, který při výdechu vystříkne oblak páry.',
   dolphin:'Šikovný plavec s dlouhým čenichem, často skáče nad hladinu.',
   turtle:'Nosí krunýř na zádech.', crab:'Chodí bokem a má klepeta.',
   shark:'Dravá ryba s ostrými zuby.', octopus:'Má osm chapadel.',
-  shell:'Na pláži najdeš tuhle pevnou schránku.', wave:'Tvoří se na hladině, když fouká vítr.',
+  shell:'Na pláži najdeš tuhle pevnou schránku.', wave:'Na moři se zvedá a láme o břeh.',
   sun:'Ve dne svítí a hřeje.', star:'Zlatě září na noční obloze a na obrázku má pět cípů.',
   moon:'Na obloze mění tvar od srpku po úplněk.', cloud:'Pluje po obloze a může z něj pršet.',
   snowman:'Postavíš ho ze sněhu a dáš mu nos z mrkve.', snowflake:'Malá ledová hvězdička padající z nebe.',
@@ -123,3 +123,9 @@ export const dispatches = [
     ]
   }
 ]
+
+
+export const englishIntro={
+  1:'Klepni na obrázky a poslechni si slovíčka. Ve hře budeš vybírat obrázky podle hlasu.',
+  3:'Poslechni si slovíčka. Pak budeš vybírat obrázky, hledat překlady a poznávat anglická slova.'
+}

@@ -34,44 +34,85 @@ export const audioLines = lessons.flatMap(({words}) =>
   words.flatMap((w,i) => [w.en, find(w), where(w), sequence(w,words[(i+1)%words.length])])
 )
 
-function english({lesson, grade, level, index, seed}, random) {
-  const {words} = lessons[lesson]
-  // Keep the learning order stable even if the difficulty changes between answers.
-  const round = Math.floor(index / words.length)
-  const order = shuffled(words, randomFor(seed + 317 * lesson + 87211 * round))
-  const w = order[index % words.length]
-  const clue = clues[w.en] ?? 'Česky je to ' + w.cs + '.'
-  const base = {word:w.en, explain:'„' + w.en + '“ znamená ' + w.cs + '.', hint:clue}
-  const img = words.map(other=>other.emoji)
-  const simple = {...base, skill:'Poslech slovíček', audio:w.en, prompt:'Vyber obrázek podle poslechu.',
-    ...choicesFor(w.emoji,img,level+2,random)}
+// Keep the original first shuffle, including in an unfinished mission. Shuffle each
+// half independently in subsequent rounds: at least four other words intervene.
+export function englishDeck(lesson,seed,round){
+  const first=shuffled(lessons[lesson].words,randomFor(seed+317*lesson))
+  if(!round)return first
+  const half=Math.floor(first.length/2)
+  const random=randomFor(seed+317*lesson+87211*round)
+  return [...shuffled(first.slice(0,half),random),...shuffled(first.slice(half),random)]
+}
 
-  if (level===1 || (round===0 && index%2===0) || index%7===0) return simple
-  if (level===3 && round>0 && index%3===0) {
-    // Both mentioned objects are always present in the answer set.
-    const pos = words.indexOf(w)
-    const first = index%2===0
-    const a = first ? w : words[(pos+words.length-1)%words.length]
-    const b = first ? words[(pos+1)%words.length] : w
-    const extra = shuffled(img.filter(e=>e!==a.emoji && e!==b.emoji), random).slice(0,3)
-    const choices = shuffled([a.emoji,b.emoji,...extra],random)
-    return {...base, skill:'Pořadí v angličtině', audio:sequence(a,b),
+const activities={
+  1:{
+    1:['listen','find','read','where','listen','find','read','where'],
+    2:['listen','find','read','where','listen','find','pair','where'],
+    3:['listen','pair','where','read','pair','find','read','pair']
+  },
+  3:{
+    1:['read','meaning','find','spell','read','where','meaning','spell'],
+    2:['spell','where','meaning','gap','find','meaning','pair','gap'],
+    3:['gap','pair','meaning','spell','pair','gap','where','spell']
+  }
+}
+
+// Derive hints from the actual target, including questions saved by older releases.
+export function englishHelp(q){
+  if(q.skill==='Psaná angličtina'){
+    let length=1
+    while(length<q.word.length && q.choices.some(item=>item!==q.word&&item.startsWith(q.word.slice(0,length))))length++
+    return {hint:'Hledej slovo se stejným začátkem.',example:q.word.slice(0,length)+'…'}
+  }
+  if(q.skill==='Doplňování písmen')return {hint:'Porovnej písmena s celým slovem.',example:q.word}
+  return {hint:clues[q.word]??q.hint}
+}
+
+function english({lesson,grade,level,index,seed,reviewWord},random){
+  const {words}=lessons[lesson]
+  const round=Math.floor(index/words.length)
+  const order=englishDeck(lesson,seed,round)
+  const w=words.find(item=>item.en===reviewWord)??order[index%words.length]
+  // Move each word to a new activity when it returns, even if the group is reshuffled.
+  const slot=englishDeck(lesson,seed,0).indexOf(w)
+  const mode=activities[grade][level][(slot+round)%8]
+  const img=words.map(other=>other.emoji)
+  const base={word:w.en,audio:w.en,explain:'„'+w.en+'“ znamená '+w.cs+'.'}
+  const complete=task=>({...base,...task,...englishHelp({...base,...task})})
+  const picture=()=>choicesFor(w.emoji,img,level+2,random)
+  if(mode==='pair'){
+    const pos=words.indexOf(w)
+    const first=(round+slot+seed)%2===0
+    const a=first?w:words[(pos+words.length-1)%words.length]
+    const b=first?words[(pos+1)%words.length]:w
+    const extra=shuffled(img.filter(e=>e!==a.emoji&&e!==b.emoji),random).slice(0,level)
+    const choices=shuffled([a.emoji,b.emoji,...extra],random)
+    return complete({skill:'Pořadí v angličtině',audio:sequence(a,b),
       prompt:first?'Co uslyšíš jako první?':'Co uslyšíš jako druhé?',
-      hint:(first?'First znamená nejdřív. ':'Then znamená potom. ')+clue,
-      explain:'Nejdřív '+a.cs+', potom '+b.cs+'. '+base.explain, choices, correct:choices.indexOf(w.emoji)}
+      explain:'Nejdřív '+a.cs+', potom '+b.cs+'. '+base.explain,choices,correct:choices.indexOf(w.emoji)})
   }
-  if (grade===3 && round>0 && index%4===1) {
-    return {...base, skill:'Psaná angličtina', prompt:'Jak se to napíše anglicky?', text:w.emoji,
-      audio:w.en, ...choicesFor(w.en,words.map(t=>t.en),level+2,random)}
+  if(mode==='spell'){
+    return complete({skill:'Psaná angličtina',prompt:'Jak se to napíše anglicky?',text:w.emoji,
+      ...choicesFor(w.en,words.map(t=>t.en),level+2,random)})
   }
-  if (grade===3 && round>0 && index%4===3) {
-    return {...base, skill:'Význam slovíček', prompt:'Co to znamená česky?', text:w.en,
-      audio:w.en, ...choicesFor(w.cs,words.map(t=>t.cs),level+2,random)}
+  if(mode==='gap'){
+    const pos=level===3?1+Math.floor(random()*(w.en.length-1)):0
+    const answer=w.en[pos]
+    const pool='abcdefghijklmnopqrstuvwxyz'.split('')
+    return complete({skill:'Doplňování písmen',prompt:'Které písmeno chybí?',
+      text:w.emoji+'  '+w.en.slice(0,pos)+'_'+w.en.slice(pos+1),...choicesFor(answer,pool,level+2,random)})
   }
-  const ask = (round+index)%2===0
-  return {...simple, skill:'Pokyny v angličtině', audio:ask?where(w):find(w),
-    prompt:ask?'Na co se ptá hlídka?':'Co máš najít?',
-    hint:(ask?'Where is znamená Kde je. ':'Find znamená Najdi. ')+clue}
+  if(mode==='meaning'){
+    return complete({skill:'Význam slovíček',prompt:'Co to znamená česky?',text:w.en,
+      ...choicesFor(w.cs,words.map(t=>t.cs),level+2,random)})
+  }
+  if(mode==='find'||mode==='where'){
+    const ask=mode==='where'
+    return complete({skill:'Pokyny v angličtině',audio:ask?where(w):find(w),
+      prompt:ask?'Na co se ptá hlídka?':'Co máš najít?',...picture()})
+  }
+  if(mode==='read')return complete({skill:'Slovo a obrázek',text:w.en,prompt:'Který obrázek patří ke slovu?',...picture()})
+  return complete({skill:'Poslech slovíček',prompt:'Vyber obrázek podle poslechu.',...picture()})
 }
 
 function counted(n,one,few,many) {
@@ -129,7 +170,8 @@ function arithmetic({grade, lesson, index, level}, random) {
         'Počet beden je '+a+'. V každé '+(b<=4?'jsou ':'je ')+fish(b)+'.'
     return {skill:divide?'Dělení':'Násobilka', text,
       prompt:story ? (divide?'Kolik ryb je v jedné bedně?':'Kolik ryb je v bednách celkem?') : 'Otevři číselný zámek.',
-      hint:divide ? 'Kterým číslem vynásobíš '+a+', aby vyšlo '+product+'?' : 'Zkus sčítat po '+b+'.',
+      hint:divide ? 'Zkus násobilku dělitele. Kolikrát se vejde do děleného čísla?' :
+        story?'Sečti ryby ze všech beden. V každé je jich stejně.':'Zkus druhé číslo opakovaně přičítat. První číslo říká, kolikrát.',
       explain:formula+' = '+answer+'. '+(divide?'Zkouška násobením je '+a+' × '+b+' = '+product+'.':Array(a).fill(b).join(' + ')+' = '+product+'.'),
       ...numbers(answer,a)}
   }
@@ -162,8 +204,11 @@ function arithmetic({grade, lesson, index, level}, random) {
   const story = slot===5
   const text = !story ? x+' '+op+' '+part+' = ?' : 'Máš '+coins(x)+'. Najdeš '+coins(part)+'.'
   const prompt = story ? 'Kolik mincí máš celkem?' : 'Vypočítej kód.'
-  const hint = young ? 'Začni na čísle '+x+'. Počítej '+(minus?'zpět':'dál')+' o '+part+'.' :
-    'Počítej po částech. Nejprve stovky, pak desítky a nakonec jednotky.'
+  const hint = story ? 'K mincím, které už máš, přidej ty nalezené.' :
+    young ? (minus?'Začni na prvním čísle. Počítej zpátky o tolik, kolik ukazuje druhé číslo.':
+      'Začni na prvním čísle. Počítej dopředu o tolik, kolik ukazuje druhé číslo.') :
+    (minus?'Zkus odečítat po částech. Jednotky odečti až nakonec.':
+      'Zkus sčítat po částech. Jednotky přičti až nakonec.')
   const explain = formula+'. '+(minus?'Zkouška je '+rest+' + '+part+' = '+sum+'.':'Zkouška je '+sum+' − '+part+' = '+rest+'.')
   return {skill:minus?'Odčítání':'Sčítání',text,prompt,hint,explain,...numbers(answer)}
 }
@@ -175,10 +220,11 @@ function firstReading({lesson,level,index,seed},random) {
   const w = deck[index%deck.length]
   const count = level+2
   const type = (index+lesson)%5
-  const hint = 'Přečti po slabikách. '+w.first+' – '+w.last+'.'
+  const hint = 'Zkus přečíst slovo po slabikách.'
+  const example = w.first+' · '+w.last
   if (type===0 || (type===4 && level===1)) {
     return {skill:'Čtení slov',prompt:'Který obrázek patří ke slovu?',text:w.name,
-      hint, explain:w.first+' a '+w.last+' dohromady tvoří slovo '+w.name+'.',
+      hint, example, explain:w.first+' a '+w.last+' dohromady tvoří slovo '+w.name+'.',
       ...choicesFor(w.emoji,deck.map(x=>x.emoji),count,random)}
   }
   if (type===1 || type===4) {
@@ -192,7 +238,7 @@ function firstReading({lesson,level,index,seed},random) {
       ...choicesFor(piece(w),deck.map(piece),count,random)}
   }
   if (type===2 || level===1) {
-    return {skill:'Čtení slov',prompt:'Vyber slovo k obrázku.', text:w.emoji, hint,
+    return {skill:'Čtení slov',prompt:'Vyber slovo k obrázku.', text:w.emoji, hint, example,
       explain:'Na obrázku je '+w.name+'.', ...choicesFor(w.name, deck.map(x=>x.name),count,random)}
   }
   const names = shuffled(agents,random)
@@ -200,7 +246,7 @@ function firstReading({lesson,level,index,seed},random) {
   const sentences = pair.map((x,i)=>names[i]+' maluje '+x.object+'.')
   const which = pair.indexOf(w)
   return {skill:'Krátké věty',text:sentences.slice(0,level===3?2:1).join(' ').toUpperCase(),
-    prompt:'Kdo maluje '+(level===3?w:pair[0]).object+'?',hint:'Jméno hledej na začátku věty.',
+    prompt:'Kdo maluje '+(level===3?w:pair[0]).object+'?',hint:level===3?'Najdi větu se správným obrázkem. Jméno je na jejím začátku.':'Jméno hledej na začátku věty.',
     explain:sentences[level===3?which:0],
     ...choicesFor(names[level===3?which:0],names,3,random)}
 }
@@ -226,7 +272,7 @@ function reading({lesson,level,index},random) {
       (level>1?c+' si bere '+other+'. ':'')+(hard?b+' posílá '+thing+' dál. Nyní ji má '+d+'.':'')
     const who = slot===4?a:hard?d:b
     const prompt = slot===4?'Kdo má '+thing+' na začátku?':'Kdo má '+thing+' na konci?'
-    return {skill:'Sledování děje',text:text.trim(),prompt,hint:'Sleduj, jak si pomocníci předávají jednu věc.',
+    return {skill:'Sledování děje',text:text.trim(),prompt,hint:slot===4?'V první větě najdi toho, kdo věc předává.':'Najdi, kdo tu věc dostal jako poslední.',
       explain:'Pořadí předávání je '+a+', '+b+(hard?', '+d:'')+'.',
       ...choicesFor(who,[a,b,c,d],level===3?4:3,random)}
   }
@@ -236,7 +282,7 @@ function reading({lesson,level,index},random) {
     const who = first?a:b
     const answer = first?here:there
     return {skill:'Hledání údajů',text,prompt:'Kde je '+who+' na začátku?',
-      hint:'Najdi větu se jménem '+who+'.',explain:who+' je nejdřív '+answer+'.',
+      hint:'Najdi větu se jménem z otázky. Kde se to odehrává?',explain:who+' je nejdřív '+answer+'.',
       ...choicesFor(answer,[here,there,far],3,random)}
   }
   if (slot===3) {

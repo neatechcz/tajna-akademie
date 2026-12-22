@@ -96,6 +96,14 @@ function App(){
     setPage(i);window.scrollTo(0,0)
   }
   useEffect(()=>{window.scrollTo(0,0)},[page])
+  const pickPlayer=i=>{
+    silence()
+    f.active=i
+    choose(false)
+    save()
+    select(recommend(f.kids[i],lessons.length))
+    setPage('home')
+  }
   const play=()=>{
     start(k,index);if(f.sound)chime();save();go('training')
   }
@@ -129,13 +137,11 @@ function App(){
       {page==='home'&&<Missions {...props} index={index} select={select} play={play}/>}
       {page==='base'&&<Base {...props}/>}
       {page==='notebook'&&<NotebookPage {...props}/>}
-      {page==='parents'&&<Parents {...props} before={progress.before} ready={ready}/>}
+      {page==='parents'&&<Parents {...props} pickPlayer={pickPlayer} before={progress.before} ready={ready}/>}
     </main>
     <footer className="voiceNote">Hlasy v nahrávkách vytvořila umělá inteligence.</footer>
     {chooser&&<Pop title="Kdo dnes hraje?" close={()=>choose(false)}>
-      {f.kids.map((kid,i)=><button key={i} className={'chooseAgent '+(i===f.active?'on':'')} onClick={()=>{
-        f.active=i;choose(false);save();silence();select(recommend(kid,lessons.length))
-      }}><Avatar id={i}/><span>{kid.name}<small>{kid.grade}. třída</small></span>{i===f.active&&<CheckCircle weight="fill"/>}</button>)}
+      {f.kids.map((kid,i)=><button key={i} className={'chooseAgent '+(i===f.active?'on':'')} onClick={()=>pickPlayer(i)}><Avatar id={i}/><span>{kid.name}<small>{kid.grade}. třída</small></span>{i===f.active&&<CheckCircle weight="fill"/>}</button>)}
     </Pop>}
     </>}
   </IconContext.Provider>

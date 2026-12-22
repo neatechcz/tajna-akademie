@@ -126,9 +126,9 @@ export function record(k,q,independent,ref=null,now=Date.now()){
 function skillCount(k,s){
   return Object.values(k.skills).filter(v=>v.subject===s).reduce((a,b)=>a+b.total,0)
 }
-export function review(k,now=Date.now()){
+export function review(k,now=Date.now(),eligible=()=>true){
   const s=subject(k), n=skillCount(k,s)
-  return k.pending.find(r=>r.subject===s && r.due<=now && r.after<=n
+  return k.pending.find(r=>r.subject===s && eligible(r) && r.due<=now && r.after<=n
     && (s==='en'||!k.manual[s]||k.manual[s]===r.ref.level))??null
 }
 export function finish(k){

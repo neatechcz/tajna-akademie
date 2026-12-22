@@ -1,6 +1,6 @@
 # Jak připravit další učivo
 
-Lekce vkládáme do projektu před sestavením hry. Během hraní se nevytvářejí dotazy pro AI a dítě nemusí nic nahrávat. Angličtina obsahuje 48 slovíček a 192 zvukových nahrávek pro úkoly. Další čtyři slouží pro anglické výrazy v nápovědách. Každé slovíčko má samostatnou nahrávku, pokyn, otázku a místo ve dvojici.
+Lekce vkládáme do projektu před sestavením hry. Během hraní se nevytvářejí dotazy pro AI a dítě nemusí nic nahrávat. Angličtina obsahuje 48 slovíček a 192 zvukových nahrávek pro úkoly. Čtyři samostatné pokyny zůstávají dostupné pro starší uložené úlohy. Každé slovíčko má samostatnou nahrávku, pokyn, otázku a místo ve dvojici.
 
 | Mise | Slovní zásoba | Zpráva pro třeťáka |
 | --- | --- | --- |
@@ -13,7 +13,9 @@ Lekce vkládáme do projektu před sestavením hry. Během hraní se nevytváře
 
 ## Co dostanou děti
 
-Obě děti mají stejnou počáteční slovní zásobu. Prvňák ukazuje na obrázky. Třeťák později vybírá také český význam nebo psanou podobu slyšeného slova. Při těžším poslechu je třeba určit, co ve zprávě zaznělo jako první nebo druhé.
+Obě děti mají stejnou počáteční slovní zásobu. Prvňák ukazuje na obrázky. Třeťák už v prvním kole vybírá také český význam nebo psanou podobu slyšeného slova. Od střední obtížnosti doplňuje chybějící písmena. Při těžším poslechu je třeba určit, co ve zprávě zaznělo jako první nebo druhé. Nápověda popisuje hledaný obrázek. U psané angličtiny nabídne dostatečně dlouhý začátek slova, u chybějícího písmene ukáže celé slovo pro porovnání.
+
+První kolo obsahuje každé cílové slovo právě jednou. V dalších kolech se mění úlohy a mezi dvěma výskyty téhož cíle jsou nejméně čtyři jiné otázky. Vložená opakování z dřívějších misí nepřeskakují pozice v kole. Tato pravidla upravují `src/tasks.js` a `src/questions.js`.
 
 V matematice procvičuje prvňák na střední úrovni sčítání a odčítání do deseti, chybějící čísla, porovnávání a slovní úlohy. Těžší úroveň pracuje do dvaceti. Třeťák na střední úrovni počítá do sta, násobí a dělí. Těžší úroveň přidává větší čísla a nákupy na dva kroky.
 
@@ -21,7 +23,7 @@ Prvňák ve čtení skládá slabiky, páruje obrázky a slova a čte krátké v
 
 ## Postup pro úpravu obsahu agentem
 
-1. V souboru `src/content.js` uprav pole `lessons`. Do vybrané mise lze přidat například `['lemon', 'citron', '🍋']`. Používej jednoznačná podstatná jména v jednotném čísle, jedinečné obrázky a odlišné významy. Do objektu `clues` přidej českou nápovědu pod stejným anglickým klíčem. Zachovej pořadí dosavadních misí kvůli uloženému pokroku.
+1. V souboru `src/content.js` uprav pole `lessons`. Každá současná mise má osm slov. Příkladem položky je `['lemon', 'citron', '🍋']`. Používej jednoznačná podstatná jména v jednotném čísle, jedinečné obrázky a odlišné významy. Do objektu `clues` přidej českou nápovědu pod stejným anglickým klíčem. Zachovej pořadí dosavadních misí kvůli uloženému pokroku.
 2. Pro čtení jsou v témže souboru `beginnerWords` a `dispatches`. Nové dvouslabičné slovo zapiš ve tvaru `['RO','SA','💧','rosu']` a zkontroluj, že obrázek není zaměnitelný s jiným. Každá příběhová otázka obsahuje postupně zadání, správnou možnost, dvě chybné možnosti, nápovědu a vysvětlení. Pořadí odpovědí se při hraní promíchá.
 3. Pro úpravu matematických rozsahů a šablon otevři funkci `arithmetic` v `src/questions.js`. Funkce `question` přijímá pořadí mise a úkolu od nuly, ročník, předmět, obtížnost od 1 do 3 a číselný seed. Stejná kombinace vrátí stejný výsledek pro pokračování po pauze.
 4. Po změně slovní zásoby nebo pokynů spusť `npm run voices`. Aktualizují se oba seznamy nahrávek a doplní chybějící zvuky. Poslechni si nové pokyny včetně dvojic a nápověd.

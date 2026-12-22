@@ -72,3 +72,6 @@ main>.sectionTitle:first-child{margin-top:32px}
 .duo .choice:nth-child(odd):last-child{grid-column:span 2}
 .duo strong{font-size:24px}
 .pop a.secondary{text-decoration:none}
+
+.filters .playProfile{background:var(--mint);color:var(--ink);border-color:var(--mint);overflow-wrap:anywhere;min-width:0}
+.filters .playProfile:hover{background:#97feed}

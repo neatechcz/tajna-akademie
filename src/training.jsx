@@ -1,32 +1,26 @@
 import React,{useState,useEffect,useRef} from 'react'
 import {Pause,Play,ArrowRight,SpeakerHigh,Lightbulb,Check,House,Star,FloppyDisk} from '@phosphor-icons/react'
-import {lessons} from './content'
-import {question} from './questions'
-import {duration,tick,subject,segment,level,difficulty,names,review,record,finish} from './progress'
+import {lessons,englishIntro} from './content'
+import {englishHelp} from './questions'
+import {freshTask,roundComplete,roundLabel,pairs} from './tasks'
+import {duration,tick,subject,segment,difficulty,names,record,finish} from './progress'
 import {clock,Sound,Pop,Sprite,Fish,steps} from './ui'
 import {WordList} from './family'
 import {escapeRound} from './escape'
-import {pairs,Memory,Escape} from './games'
+import {Memory,Escape} from './games'
 import {chime,silence,speak} from './sound'
 import './training.css'
 
 const welcome={
- en:['Zpráva z vysílačky','Poslechni si slovíčka. Potom podle hlasu vybereš správný obrázek.'],
+ en:['Zpráva z vysílačky'],
  math:['Kód k trezoru','Spočítej zásoby a vyřeš číselné zámky. Když se zasekneš, použij žárovku.'],
  read:['Tajná zpráva','Přečti si zprávu a vyber odpověď. S pokyny ti pomůže reproduktor.'],
  escape:['Útěk do iglú','Šipkami dojdi pro rybku a vrať se domů. Tuleň se pohybuje nahoru a dolů. Zkus to co nejvíckrát!']
 }
-function freshTask(k){
-  const c=k.current,s=subject(k), index=c.counts[s]
-  const old=index%3===0?review(k):null
-  const ref=old?.ref ? {...old.ref} : {grade:k.grade,seed:c.seed,lesson:c.lesson,subject:s,level:level(k,s),index:c.fresh?.[s]||0}
-  if(old&&s==='en')ref.level=level(k,s)
-  const q=question(ref)
-  return {ref,q,repeat:!!old,tried:[],assisted:false,solved:false}
-}
 function Intro({k,f,save,begin}){
   const s=subject(k)
-  const [title,description]=welcome[s]
+  const [title,instructions]=welcome[s]
+  const description=s==='en'?englishIntro[k.grade]:instructions
   return <section className="gameBox intro">
     <div className="introTop">
       <div className="buddy"><Sprite id={s==='escape'?5:f.active}/></div>
@@ -42,6 +36,14 @@ function Task({f,k,save,next}){
   const {q,ref,solved,tried,assisted}=task
   const read=(text,lang)=>{f.sound=true;save();speak(text,lang)}
   const lang=ref.subject==='en'
+  const {hint,example}=lang?englishHelp(q):q
+  const more=tried.length>=2
+  const feedback=solved?q.explain:more?'Správnou možnost jsem ti označil. '+q.explain:(tried.length?'Zkus to znovu. ':'')+hint
+  const reveal=()=>{
+    task.assisted=true
+    save()
+    if(f.sound)speak(hint)
+  }
   function answer(i){
     if(solved||tried.includes(i))return
     silence()
@@ -56,21 +58,21 @@ function Task({f,k,save,next}){
     }else{
       task.assisted=true
       task.tried.push(i)
-      if(f.sound)chime('try')
+      if(f.sound)speak(task.tried.length>=2?'Správnou možnost jsem ti označil. '+q.explain:'Zkus to znovu. '+hint)
     }
     save()
   }
-  const more=tried.length>=2
-  const feedback=solved?q.explain:more?'Správnou možnost jsem ti označil. '+q.explain:(tried.length?'Zkus to znovu. ':'')+q.hint
   const short=q.text&&q.text.length<16
   const pictures=q.choices.every(v=>/\p{Extended_Pictographic}/u.test(v))
   return <section className="gameBox task">
     <div className="taskTitle">
-      <span className="taskAgent"><span className="miniBuddy"><Sprite id={solved?f.active+3:f.active}/></span>{task.repeat?'Opakování':q.skill}</span>
+      <span className="taskAgent"><span className="miniBuddy"><Sprite id={solved?f.active+3:f.active}/></span><span className="activityName">{q.skill}
+        {task.repeat?<small>Opakování · {lessons[ref.lesson].title}</small>:lang&&<small>{roundLabel(c)}</small>}
+      </span></span>
       <span>{difficulty[ref.level]}</span>
     </div>
     <h1>{q.prompt} <button className="inlineVoice" aria-label="Přečíst otázku" onClick={()=>read(q.prompt)}><SpeakerHigh/></button></h1>
-    {q.text&&<div className={'questionText '+(short?'short':'')}>{q.text}
+    {q.text&&<div className={'questionText '+(short?'short':'')}>{q.skill==='Doplňování písmen'&&(solved||more)?q.text.replace('_',q.choices[q.correct]):q.text}
       {ref.subject==='math'&&!short&&<button className="inlineVoice" aria-label="Přečíst příklad" onClick={()=>read(q.text)}><SpeakerHigh/></button>}
     </div>}
     {lang&&<button className="listen" onClick={()=>read(q.audio,'en-US')}>
@@ -83,9 +85,9 @@ function Task({f,k,save,next}){
       </button>
     })}</div>
     <div className={'feedback '+(solved?'success':'')} aria-live="polite">
-      {solved||assisted?<div><strong>{solved?(assisted?'A je to! +2 XP':'Správně! +5 XP')+(c.total%5===0?' a 1 sardinka':''):'Nápověda'}</strong>
-        <p>{feedback} <button className="inlineVoice" aria-label="Přečíst vysvětlení" onClick={()=>read(feedback)}><SpeakerHigh size={19}/></button></p>
-      </div>:<button className="secondary" onClick={()=>{task.assisted=true;save();if(f.sound&&k.grade===1)speak(q.hint)}}><Lightbulb/>Nápověda</button>}
+      {solved||assisted?<div><strong>{solved?(assisted?'A je to! +2 XP':'Správně! +5 XP')+(c.total%5===0?' a 1 sardinka':''):more?'Řešení':'Nápověda'}</strong>
+        <p>{feedback} {!solved&&!more&&example&&<b className="hintExample">{example}</b>} <button className="inlineVoice" aria-label={solved||more?'Přečíst vysvětlení':'Přečíst nápovědu'} onClick={()=>read(feedback)}><SpeakerHigh size={19}/></button></p>
+      </div>:<button className="secondary" onClick={reveal}><Lightbulb/>Nápověda</button>}
       {solved&&<button className="primary" onClick={next}>Další <ArrowRight/></button>}
       {!solved&&!assisted&&<div className="fishTrail" title="Sardinka za každých pět úkolů">
         {Array.from({length:5},(_,i)=><i key={i} className={i<c.total%5?'full':''}/>)}<Fish/>
@@ -100,7 +102,7 @@ function beginStep(k,f){
   if(subject(k)==='escape'){c.minigame=escapeRound();return}
   c.task=freshTask(k)
   if(f.sound){
-    if(k.grade===1&&c.task.q.skill==='Pořadí v angličtině')speak(c.task.q.prompt,'cs-CZ',c.task.q.audio)
+    if(c.task.q.skill==='Pořadí v angličtině')speak(c.task.q.prompt,'cs-CZ',c.task.q.audio)
     else if(c.task.q.audio)speak(c.task.q.audio,'en-US')
     else if(k.grade===1)speak(c.task.q.prompt)
   }
@@ -108,7 +110,7 @@ function beginStep(k,f){
 function nextTask(k,f){
   silence()
   const c=k.current
-  if(subject(k)==='en'&&!c.minigame&&c.counts.en%8===0){
+  if(subject(k)==='en'&&!c.minigame&&roundComplete(c)){
     c.task=null
     c.minigame=pairs(k)
     if(f.sound&&k.grade===1)speak('Poslechni si jednu vysílačku a najdi její obrázek.')
@@ -171,7 +173,7 @@ export function Training({f,k,save,go,warning}){
   const part=segment(k)
   return <main className="wrap training">
     <div className="row gameHeader">
-      <div><small>{lessons[c.lesson].title}</small><h2>{names[id]}</h2></div>
+      <div><small>{lessons[c.lesson].title} · {k.grade}. třída</small><h2>{names[id]}</h2></div>
       <div className="topActions"><span className="countdown">{clock(duration-c.elapsed)}</span>
         <Sound {...{f,save}}/><button className="circle" aria-label="Pozastavit" onClick={stop}><Pause weight="fill"/></button></div>
     </div>
