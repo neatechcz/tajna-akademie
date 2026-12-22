@@ -26,7 +26,7 @@ function Summary({data,label}){
 export function CloudNotice({cloud,show}){
   const {status}=useSyncExternalStore(cloud.subscribe,cloud.snapshot)
   if(!['conflict','missing','invalid','size'].includes(status))return null
-  return <div className="warning" role="status">{messages[status]} <button onClick={show}>Pro rodiče</button></div>
+  return <div className="warning" role="status">{messages[status]} <button onClick={show}>Nastavení a záloha</button></div>
 }
 
 export function CloudPanel({cloud,f,download}){
@@ -73,7 +73,7 @@ export function CloudPanel({cloud,f,download}){
     {message&&!dialog&&<p role="alert">{message}</p>}
     {dialog&&<Pop title={({code:'Rodinný kód',join:'Připojit zařízení',resolve:'Vybrat postup',remove:'Smazat zálohu?'})[dialog]} close={close}>
       {dialog==='code'&&<>
-        <p>Na dalším zařízení otevři Akademii a v části Pro rodiče vyber <b>Zadat rodinný kód</b>.</p>
+        <p>Na dalším zařízení otevři Akademii a v nabídce hráče v části Nastavení a záloha vyber <b>Zadat rodinný kód</b>.</p>
         <output className="familyCode">{formatCode(cloud.code())}</output>
         <p>Kdo má kód, může číst i měnit výsledky obou dětí. Ulož ho třeba do správce hesel. Bez kódu ani původního prohlížeče zálohu neobnovíš.</p>
         <button className="primary" onClick={async()=>{try{await navigator.clipboard.writeText(formatCode(cloud.code()));tell('Kód je zkopírovaný.')}catch{tell('Kód označ a zkopíruj ručně.')}}}><Copy/>Kopírovat kód</button>

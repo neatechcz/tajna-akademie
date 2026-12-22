@@ -1,3 +1,4 @@
+import {settings} from './settings.mjs'
 import {chromium,webkit} from 'playwright'
 import assert from 'node:assert/strict'
 import {storageKey} from '../src/storage.js'
@@ -24,7 +25,6 @@ async function device(){
 const click=(p,t)=>p.getByRole('button',{name:t,exact:true}).first().click()
 const read=(p,key=storageKey)=>p.evaluate(key=>JSON.parse(localStorage.getItem(key)),key)
 const saved=(p,rev)=>p.waitForFunction(({key,rev})=>JSON.parse(localStorage.getItem(key))?.rev>=rev,{key:linkKey,rev})
-const parents=p=>p.locator('.parents').click()
 const change=async(p,text)=>{
   const input=p.getByLabel('Jméno agenta')
   await input.fill(text);await input.blur()
@@ -39,7 +39,7 @@ try{
   await a.evaluate(([key,data])=>localStorage.setItem(key,JSON.stringify(data)),[storageKey,snapshot])
   await a.reload({waitUntil:'domcontentloaded'})
   await saved(a,1)
-  await parents(a)
+  await settings(a)
   await a.locator('.cloudPanel').scrollIntoViewIfNeeded()
   await a.locator('.cloudPanel').screenshot({path:'test-results/cloud/panel-'+engine.name()+'.png'})
   await click(a,'Ukázat rodinný kód')
@@ -47,7 +47,7 @@ try{
   assert.equal(code.length,39)
   await click(a,'Zavřít')
   const b=await device()
-  await parents(b)
+  await settings(b)
   await click(b,'Zadat rodinný kód')
   const field=b.locator('.cloudJoin input')
   await field.fill('0000-0000')
@@ -74,7 +74,7 @@ try{
   await saved(b,2)
   assert.equal((await read(b)).kids[0].name,'Jirka')
   console.log('Offline change, offline restart, upload after reconnect, automatic refresh on second device OK')
-  await parents(a);await parents(b)
+  await settings(a);await settings(b)
   await a.context().setOffline(true)
   await change(a,'Mika A')
   await change(b,'Mika B')
@@ -86,7 +86,7 @@ try{
   await a.locator('.agent').waitFor()
   assert.equal((await read(a)).kids[0].name,'Mika B')
   assert.equal((await read(a,storageKey+'.before-cloud')).kids[0].name,'Mika A')
-  await parents(a)
+  await settings(a)
   await a.setViewportSize({width:360,height:740})
   await a.locator('.cloudPanel summary').click()
   assert.ok(await a.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))

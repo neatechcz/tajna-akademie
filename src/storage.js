@@ -17,8 +17,8 @@ export function openProgress(store,build) {
   let lastSaved=null, locked=false
   const state={data:family(),warn:'',restored:false,before:null,save,
     changed:()=>store.getItem(storageKey)!==lastSaved}
-  const failed='Postup se nedaří uložit. Před zavřením hry si v části Pro rodiče ulož zálohu do souboru.'
-  const partial='Postup je uložený, ale pro další kopii není místo. V části Pro rodiče si stáhni zálohu.'
+  const failed='Postup se nedaří uložit. Před zavřením hry si v nabídce hráče v části Nastavení a záloha ulož zálohu do souboru.'
+  const partial='Postup je uložený, ale pro další kopii není místo. V nabídce hráče v části Nastavení a záloha si stáhni zálohu.'
   try {
     lastSaved=store.getItem(storageKey)
     let current=valid(lastSaved)
@@ -39,7 +39,7 @@ export function openProgress(store,build) {
       }
       if(lastSaved!==null && !fallback) {
         locked=true
-        state.warn='Uložený postup nelze přečíst. Původní data zůstala zachována. V části Pro rodiče načti vlastní zálohu.'
+        state.warn='Uložený postup nelze přečíst. Původní data zůstala zachována. V nabídce hráče v části Nastavení a záloha načti vlastní zálohu.'
         return state
       }
       if(fallback) {

@@ -1,4 +1,5 @@
 import {duration,subjects,subject} from './progress.js'
+import {logLimit} from './answer-log.js'
 import {lessons} from './content.js'
 
 const check=v=>{if(!v)throw Error('Neplatný soubor zálohy')}
@@ -45,17 +46,39 @@ function checkSession(c,grade){
   else if(m) {
     check(s==='en')
     checkMemory(m)
-  }else{
-    const {q,ref,tried,solved}=c.task
-    checkRef(ref,s,grade)
-    check(unique(q.choices)&&q.choices.length>=3&&q.choices.every(text)&&position(q.correct,q.choices.length))
-    // An incorrect attempt disables a button. It must never disable the right one.
-    check(unique(tried)&&tried.every(i=>position(i,q.choices.length)&&i!==q.correct))
-    check(solved==null||typeof solved==='boolean')
-    check([q.prompt,q.explain,q.skill,q.hint].every(text))
-    check(q.text==null||text(q.text))
-    check(q.example==null||text(q.example))
-    if(s==='en')check(text(q.audio)&&word(ref.lesson,q.word))
+  }else checkTask(c.task,s,grade)
+}
+
+function checkTask(task,s,grade){
+  const {q,ref,tried,solved}=task
+  checkRef(ref,s,grade)
+  check(unique(q.choices)&&q.choices.length>=3&&q.choices.every(text)&&position(q.correct,q.choices.length))
+  // An incorrect attempt disables a button. It must never disable the right one.
+  check(unique(tried)&&tried.every(i=>position(i,q.choices.length)&&i!==q.correct))
+  check(solved==null||typeof solved==='boolean')
+  check([q.prompt,q.explain,q.skill,q.hint].every(text))
+  check(q.text==null||text(q.text))
+  check(q.example==null||text(q.example))
+  if(s==='en')check(text(q.audio)&&word(ref.lesson,q.word))
+  if(task.started!=null)check(integer(task.started)&&task.started<duration)
+  if(task.hintUsed!=null)check(typeof task.hintUsed==='boolean')
+}
+
+function checkLearning(k){
+  if(k.answers!=null){
+    check(Array.isArray(k.answers)&&k.answers.length<=logLimit)
+    for(const a of k.answers){
+      check(integer(a.at)&&a.at<=8640000000000000&&lesson(a.lesson)&&subjects.includes(a.subject))
+      check([1,2,3].includes(a.level)&&[a.skill,a.prompt,a.answer].every(text))
+      check(unique(a.wrong)&&a.wrong.every(text)&&!a.wrong.includes(a.answer))
+      if(a.options!=null)check(unique(a.options)&&a.options.every(text)&&a.options.includes(a.answer))
+      check([a.hint,a.repeat].every(v=>typeof v==='boolean'))
+      check(a.unfinished==null||typeof a.unfinished==='boolean')
+      check([a.text,a.audio,a.word].every(v=>v==null||text(v)))
+      check(a.from==null||lesson(a.from))
+      if(a.subject==='en')check(word(a.from??a.lesson,a.word))
+      if(a.seconds!=null)check(integer(a.seconds)&&a.seconds<=duration)
+    }
   }
 }
 
@@ -79,10 +102,12 @@ export function parseBackup(raw){
       check(typeof k.results==='object'&&!Array.isArray(k.results))
       for(const [key,result] of Object.entries(k.results)){
         check(lesson(Number(key))&&String(Number(key))===key&&k.done[key]>0&&integer(result.returns))
+        if(result.at!=null)check(integer(result.at))
         checkParts(result)
       }
     }
     check([k.words,k.skills].every(group=>Object.values(group).every(v=>integer(v.total)&&integer(v.right))))
+    checkLearning(k)
     if(k.current)checkSession(k.current,k.grade)
     for(const [key,c] of Object.entries(k.saved)){
       check(c.lesson.toString()===key)

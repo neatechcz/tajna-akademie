@@ -13,6 +13,7 @@
     "voices": "node scripts/voice.mjs",
     "test:hints": "node tests/hints.mjs",
     "test:boundary": "node tests/boundary.mjs",
+    "test:parents": "node tests/parents.mjs",
     "test:overview": "node tests/overview.mjs",
     "test:campaign": "node tests/campaign.mjs",
     "test:content": "node tests/content-audit.mjs",

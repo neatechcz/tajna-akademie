@@ -1,7 +1,7 @@
 import React,{useState} from 'react'
-import {BookOpen,Check,SpeakerHigh,Medal,Trophy,GameController,Star,Clock,Headphones,FlagPennant,Fish as FishIcon,CheckCircle,ArrowRight,House,ShieldCheck} from '@phosphor-icons/react'
+import {BookOpen,Check,SpeakerHigh,Medal,Trophy,GameController,Star,Headphones,FlagPennant,Fish as FishIcon,CheckCircle,ArrowRight,House,ShieldCheck} from '@phosphor-icons/react'
 import {lessons} from './content'
-import {names,subjects,week,difficulty,level,adjust,buy} from './progress'
+import {names,subjects,difficulty,level,adjust,buy} from './progress'
 import {Fish,Pop,steps} from './ui'
 import {speak,chime} from './sound'
 import {Duo} from './duo'
@@ -79,35 +79,16 @@ export function NotebookPage({k,f,save}){
   </>
 }
 
-export function Parents({k,f,save,before,ready,pickPlayer,cloud}){
+export function Settings({f,save,before,ready,pickPlayer,cloud}){
   const [which,setWhich]=useState(f.active)
   const kid=f.kids[which]
-  const weekly=week(kid)
-  const all=Object.entries(kid.skills)
-  const challenging=Object.entries(kid.words).filter(([,w])=>w.streak<2).map(([en])=>en)
-  const difficultyAreas=all.filter(([,v])=>v.total>=3&&v.right/v.total<.7).map(([s])=>s)
-  const metrics=[
-    ['Minuty učení',Math.floor(weekly.seconds/60)],['Hotové mise',weekly.completed],['Nová slovíčka',weekly.newWords],
-    ['Bez pomoci',weekly.total?Math.round(100*weekly.right/weekly.total)+' %':'–']
-  ]
   return <>
-    <div className="sectionTitle"><h1>Pro rodiče</h1></div>
+    <div className="sectionTitle"><h1>Nastavení a záloha</h1></div>
     <div className="filters">{f.kids.map((child,i)=>
       <button key={i} className="secondary" aria-pressed={which===i} onClick={()=>setWhich(i)}>{child.name} · {child.grade}. třída</button>)}
       <button className="secondary playProfile" onClick={()=>pickPlayer(which)}><GameController/>Hrát jako {kid.name}</button>
     </div>
-    <div className="titleRow"><h2><Clock/>Posledních 7 dní</h2></div>
-    <div className="metrics">{metrics.map(([label,value])=><div className="panel" key={label}><small>{label}</small><strong>{value}</strong></div>)}</div>
-    <div className="report panel">
-      <h3>{weekly.total?'Jak se daří':all.length?'Poslední týden bez úkolů':'Čekáme na první úkoly'}</h3>
-      <p>{weekly.total?'Samostatně vyřešeno '+weekly.right+' z '+weekly.total+' úkolů za poslední týden.':all.length?'K rozehraným misím se dá kdykoliv vrátit.':'Až dítě začne hrát, uvidíš tu přehled odpovědí a doporučení pro další trénink.'}</p>
-      {all.length>0&&<h3 style={{marginTop:20}}>Celkový přehled</h3>}
-      {difficultyAreas.length>0&&<p>Příště se zaměřte na {difficultyAreas.join(', ').toLocaleLowerCase('cs')}.</p>}
-      {challenging.length>0&&<p>K zopakování se hodí {challenging.slice(0,8).join(', ')}.</p>}
-      {all.length>0&&<details><summary>Dovednosti a úspěšnost bez pomoci</summary>
-        {all.map(([skill,v])=><div className="skill" key={skill}><span>{skill}</span><span>{v.right} z {v.total}</span><progress max={v.total} value={v.right}/></div>)}</details>}
-    </div>
-    <div className="titleRow"><h2><ShieldCheck/>Nastavení pro {kid.grade}. třídu</h2><p>Změny se ukládají hned. Obtížnost platí od dalšího nového úkolu, skladba od nové mise.</p></div>
+    <div className="titleRow" id="agentSettings"><h2><ShieldCheck/>Nastavení pro {kid.name}</h2><p>{kid.grade}. třída · Změny se ukládají hned. Obtížnost platí od dalšího nového úkolu, skladba od nové mise.</p></div>
     <div className="panel settings">
       <div className="formRow">
         <label>Jméno agenta<input key={which} maxLength={20} defaultValue={kid.name} onBlur={e=>{kid.name=e.target.value.trim()||kid.name;e.target.value=kid.name;save()}}/></label>

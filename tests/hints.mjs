@@ -1,3 +1,4 @@
+import {settings} from './settings.mjs'
 import {chromium,webkit} from 'playwright'
 import {readFileSync} from 'node:fs'
 import {resolve} from 'node:path'
@@ -70,7 +71,7 @@ try{
   }
   for(const grade of [1,3]){
     if(grade===3){
-      await tap('Pro rodiče')
+      await settings(page)
       await tap('Tyrkysová šála · 3. třída')
       await page.getByLabel('Obtížnost • Angličtina').selectOption('2')
       await tap('Hrát jako Tyrkysová šála')

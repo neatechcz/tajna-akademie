@@ -1,3 +1,4 @@
+import {settings} from './settings.mjs'
 import {chromium,webkit} from 'playwright'
 import {storageKey} from '../src/storage.js'
 import {family,start} from '../src/progress.js'
@@ -62,7 +63,7 @@ try{
  console.log('Restored both unfinished lessons, including hint and timer')
  await tap('Pozastavit')
  await tap('Uložit a odejít')
- await tap('Pro rodiče')
+ await settings(page)
  await page.getByLabel('Jméno agenta').fill('NejlepšíTučňákNaSvět')
  await page.getByLabel('Jméno agenta').blur()
  await page.locator('.navTab').first().tap()
@@ -129,7 +130,7 @@ try{
  assert.deepEqual([gk.xp,gk.fish,gk.done[0],gk.history[0].seconds,gk.history[0].total],[56,10,1,1800,3])
  console.log('Each empty subject held safely, assisted answers continued, 1800 seconds, correct awards')
  await tap('Mapa misí')
- await tap('Pro rodiče')
+ await settings(page)
  const f=family(),kid=f.kids[0]
  start(kid,0)
  kid.current.intro=false

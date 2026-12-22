@@ -1,3 +1,4 @@
+import {settings} from './settings.mjs'
 import {chromium,webkit} from 'playwright'
 import {createServer} from 'node:http'
 import {once} from 'node:events'
@@ -131,7 +132,7 @@ try {
   await click('Pozastavit')
   await click('Uložit a odejít')
   const final=await raw(page)
-  await click('Pro rodiče')
+  await settings(page)
   await page.getByText(/Aktualizace je stažená/).waitFor()
   const download=page.waitForEvent('download')
   await click('Stáhnout stav před aktualizací')

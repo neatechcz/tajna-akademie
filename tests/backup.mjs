@@ -1,3 +1,4 @@
+import {settings} from './settings.mjs'
 import {chromium} from 'playwright'
 import {pathToFileURL} from 'node:url'
 import {resolve} from 'node:path'
@@ -9,7 +10,7 @@ const a=await browser.newPage(),b=await browser.newPage()
 for(const p of [a,b])p.setDefaultTimeout(4000)
 try{
  await a.goto(url)
- await a.locator('.parents').click()
+ await settings(a)
  const name=a.getByLabel('Jméno agenta')
  await name.fill('Mika')
  await name.blur()
@@ -20,7 +21,7 @@ try{
  const snapshot=JSON.parse(readFileSync(file,'utf8'))
  assert.equal(snapshot.kids[0].name,'Mika')
  await b.goto(url)
- await b.locator('.parents').click()
+ await settings(b)
  const input=b.locator('input[type=file]')
  await input.setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{}')})
  await b.getByRole('alert').waitFor()

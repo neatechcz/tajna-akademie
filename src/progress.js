@@ -1,3 +1,4 @@
+import {logAnswer} from './answer-log.js'
 export const subjects = ['en','math','read']
 export const names = {en:'Angličtina', math:'Matematika', read:'Čtení', escape:'Útěk do iglú'}
 export const difficulty = ['Automaticky','Lehká','Střední','Těžká']
@@ -90,6 +91,8 @@ export function tick(k){
   daily(k).seconds++
   // Keep the last escape score until finish() collects it on this same tick.
   if(k.current.elapsed<duration && subject(k)!==before){
+    const t=k.current.task
+    if(t&&!t.solved&&(t.tried.length||t.hintUsed))logAnswer(k,t,{unfinished:true})
     k.current.task=null
     k.current.intro=true
     k.current.minigame=null
@@ -103,6 +106,7 @@ export function grant(k,amount=1){
 // A retry is recorded once as assisted. Audio playback alone never counts as a hint.
 export function record(k,q,independent,ref=null,now=Date.now()){
   const session=k.current, s=subject(k)
+  if(session.task?.q===q&&session.task.solved)logAnswer(k,session.task,{now})
   const day=daily(k,now)
   const skill=k.skills[q.skill]??={subject:s,right:0,total:0}
   for(const row of [day,session,skill]){
@@ -148,7 +152,7 @@ export function finish(k){
   if(!c||c.elapsed<duration||!c.total)return false
   k.done[c.lesson]=(k.done[c.lesson]||0)+1
   k.results??={}
-  k.results[c.lesson]={parts:c.parts,counts:c.counts,returns:c.minigame?.round??0}
+  k.results[c.lesson]={at:Date.now(),parts:c.parts,counts:c.counts,returns:c.minigame?.round??0}
   if(k.assigned===c.lesson) k.assigned=null
   daily(k).completed++
   grant(k,10)

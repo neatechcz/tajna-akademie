@@ -42,10 +42,11 @@ function Task({f,k,save,next}){
   const reveal=()=>{
     silence()
     task.assisted=true
+    task.hintUsed=true
     save()
   }
   function answer(i){
-    if(solved||tried.includes(i))return
+    if(task.solved||tried.includes(i))return
     silence()
     if(i===q.correct){
       task.solved=true
@@ -53,7 +54,7 @@ function Task({f,k,save,next}){
         c.fresh??={en:0,math:0,read:0}
         c.fresh[ref.subject]++
       }
-      record(k,q,!assisted,ref)
+      record(k,q,!task.assisted,ref)
       if(f.sound)chime()
     }else{
       task.assisted=true
@@ -103,6 +104,7 @@ function beginStep(k,f){
   silence()
   if(subject(k)==='escape'){c.minigame=escapeRound();return}
   c.task=freshTask(k)
+  c.task.started=c.elapsed
   if(f.sound){
     if(c.task.q.skill==='Pořadí v angličtině')speak(c.task.q.prompt,'cs-CZ',c.task.q.audio)
     else if(c.task.q.audio)speak(c.task.q.audio,'en-US')

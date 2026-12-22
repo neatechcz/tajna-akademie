@@ -1,3 +1,4 @@
+import {settings} from './settings.mjs'
 import {chromium,webkit} from 'playwright'
 import {storageKey,linkKey} from '../src/storage.js'
 import {vault} from '../src/vault.js'
@@ -31,7 +32,7 @@ try{
   await tap(a,'Další')
   await tap(a,'Pozastavit')
   await tap(a,'Uložit a odejít')
-  await tap(a,'Pro rodiče')
+  await settings(a)
   await a.waitForFunction(([saved,linked])=>{
     const f=JSON.parse(localStorage.getItem(saved)),l=JSON.parse(localStorage.getItem(linked))
     return l?.rev&&JSON.stringify(f.kids)===JSON.stringify(l.base.kids)
@@ -39,9 +40,11 @@ try{
   const original=await read(a)
   assert.deepEqual(original.kids.map(k=>k.xp),[5,5])
   assert.ok(original.kids[0].current.task.assisted)
+  assert.deepEqual(original.kids.map(k=>k.answers.length),[1,1])
+  assert.ok(original.kids[0].current.task.hintUsed)
   code=(await read(a,linkKey)).code
   await b.goto(url,{waitUntil:'domcontentloaded'})
-  await tap(b,'Pro rodiče')
+  await settings(b)
   await tap(b,'Zadat rodinný kód')
   await b.locator('.cloudJoin input').fill(code)
   await tap(b,'Najít zálohu')

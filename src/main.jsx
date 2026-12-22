@@ -1,13 +1,14 @@
 import React,{useReducer,useState,useEffect,useRef} from 'react'
 import {createRoot} from 'react-dom/client'
-import {MapTrifold,House,Notebook,ShieldCheck,CaretDown,CheckCircle,Play,FlagPennant,IconContext,SpeakerHigh,Compass,ArrowRight} from '@phosphor-icons/react'
+import {MapTrifold,House,Notebook,ShieldCheck,CaretDown,CheckCircle,Play,FlagPennant,Gear,IconContext,SpeakerHigh,Compass,ArrowRight} from '@phosphor-icons/react'
 import '@fontsource-variable/nunito'
 import './style.css'
 import {lessons} from './content'
 import {recommend,difficulty,level,start,missionSession,segment,names,duration} from './progress'
 import {Resources,Sound,Avatar,Landscape,Pop,pad} from './ui'
 import {speak,silence,chime} from './sound'
-import {Base,NotebookPage,Parents} from './family'
+import {Base,NotebookPage,Settings} from './family'
+import {Parents} from './parent-report'
 import {Training} from './training'
 import {openProgress,storageKey} from './storage'
 import {createCloud} from './cloud'
@@ -99,12 +100,12 @@ function App(){
   },[])
   const [index,select]=useState(()=>recommend(k,lessons.length))
   const safePage=useRef(false)
-  safePage.current=page==='home'&&!chooser&&!stale
+  safePage.current=(page==='home'||page==='parents')&&!chooser&&!stale
   useEffect(()=>cloud?.watch(()=>safePage.current&&!document.querySelector('dialog[open]'),()=>{
     select(recommend(f.kids[f.active],lessons.length))
     refresh()
   }),[])
-  useEffect(()=>{if(page==='home'||page==='parents')cloud?.schedule(250)},[page])
+  useEffect(()=>{if(page==='home'||page==='parents'||page==='settings')cloud?.schedule(250)},[page])
   const save=(snapshot=f,delay=850)=>{
     const result=progress.save(snapshot)
     if(result==='stale'){silence();conflict(true);return false}
@@ -138,7 +139,7 @@ function App(){
   </section></main>
   const props={f,k,save,go,warning:progress.warn}
   return <IconContext.Provider value={{size:23,weight:'bold'}}>
-    {cloud&&page==='home'&&<CloudNotice cloud={cloud} show={()=>go('parents')}/>}
+    {cloud&&page==='home'&&<CloudNotice cloud={cloud} show={()=>go('settings')}/>}
     {progress.warn&&<div role="alert" className="warning">{progress.warn}</div>}
     {progress.restored&&page!=='training'&&<div className="warning" role="status">Postup se podařilo obnovit z automatické zálohy.</div>}
     {page==='training'?<Training {...props}/>:<>
@@ -149,11 +150,11 @@ function App(){
           <span>Operace <em>Sardinka</em><small>Tajná akademie</small></span>
         </button>
         <nav>{tabs.map(([label,Icon],i)=><button className="navTab" key={label} aria-current={page===pages[i]?'page':undefined} onClick={()=>go(pages[i])}><Icon weight={page===pages[i]?'fill':'bold'}/>{label}</button>)}</nav>
-        <div className="topActions"><Sound {...props}/><button className={'parents '+(page==='parents'?'active':'')} aria-label="Pro rodiče" onClick={()=>go('parents')}><ShieldCheck/><span>Pro rodiče</span></button></div>
+        <div className="topActions">{page!=='parents'&&<Sound {...props}/>}<button className={'parents '+(page==='parents'?'active':'')} aria-label="Pro rodiče" onClick={()=>go('parents')}><ShieldCheck/><span>Pro rodiče</span></button></div>
       </div>
     </header>
     <main className="wrap">
-      {page!=='parents'&&<div className="profileBar row">
+      {page!=='parents'&&page!=='settings'&&<div className="profileBar row">
         <button className="agent" aria-label="Změnit agenta" onClick={()=>choose(true)}>
           <Avatar id={f.active}/><div><strong>{k.name} <CaretDown size={16}/></strong><small>{k.grade}. třída <b>·</b> Úroveň {1+Math.floor(k.xp/100)}</small></div>
         </button>
@@ -162,11 +163,13 @@ function App(){
       {page==='home'&&<Missions {...props} index={index} select={select} play={play}/>}
       {page==='base'&&<Base {...props}/>}
       {page==='notebook'&&<NotebookPage {...props}/>}
-      {page==='parents'&&<Parents {...props} cloud={cloud} pickPlayer={pickPlayer} before={progress.before} ready={ready}/>}
+      {page==='parents'&&<Parents kids={f.kids}/>}
+      {page==='settings'&&<Settings {...props} cloud={cloud} pickPlayer={pickPlayer} before={progress.before} ready={ready}/>}
     </main>
     <footer className="voiceNote">Hlasy v nahrávkách vytvořila umělá inteligence.</footer>
     {chooser&&<Pop title="Kdo dnes hraje?" close={()=>choose(false)}>
       {f.kids.map((kid,i)=><button key={i} className={'chooseAgent '+(i===f.active?'on':'')} onClick={()=>pickPlayer(i)}><Avatar id={i}/><span>{kid.name}<small>{kid.grade}. třída</small></span>{i===f.active&&<CheckCircle weight="fill"/>}</button>)}
+      <button className="secondary" onClick={()=>{choose(false);go('settings')}}><Gear/>Nastavení a záloha</button>
     </Pop>}
     </>}
   </IconContext.Provider>

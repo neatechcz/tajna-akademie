@@ -2,7 +2,7 @@
 
 ## Hra na tabletu
 
-[Otevřít Tajnou akademii na Sites](https://tajna-akademie.soukupvaclav.chatgpt.site) nebo naskenovat [QR kód](Tajna-akademie-QR.png). Web je veřejný, bez přihlášení. Pro pokračování používej stejný prohlížeč na stejném zařízení. Pro druhé zařízení nebo obnovu po ztrátě prohlížeče si v části **Pro rodiče → Rodinná záloha** uschovej rodinný kód.
+[Otevřít Tajnou akademii na Sites](https://tajna-akademie.soukupvaclav.chatgpt.site) nebo naskenovat [QR kód](Tajna-akademie-QR.png). Web je veřejný, bez přihlášení. Pro pokračování používej stejný prohlížeč na stejném zařízení. Pro druhé zařízení nebo obnovu po ztrátě prohlížeče si v části **Nabídka hráče → Nastavení a záloha → Rodinná záloha** uschovej rodinný kód.
 
 Samostatný publikační adresář je `.sites/tajna-akademie`. Při další aktualizaci zachovej identitu v `.openai/hosting.json`. Složka `dist/client` na Sites obsahuje sestavenou hru, `dist/server` obsluhu záloh a `drizzle` databázové migrace. Uživatelské výsledky do repozitáře nepatří. Původní Operace Sardinka má vlastní web.
 
@@ -10,7 +10,7 @@ Samostatný publikační adresář je `.sites/tajna-akademie`. Při další aktu
 
 Na počítači otevři `dist/index.html` v prohlížeči. Pokud používáš balíček ZIP, nejdřív rozbal celý archiv a pak otevři `index.html`. Pro další hraní používej stejný prohlížeč, stejnou adresu a stejné umístění souborů. Herní data jsou místní. Webová adresa a soubor na disku mají oddělená úložiště.
 
-1. Klepnutím na tučňáka vlevo nahoře vybereš dítě. Červená čepice chodí do první třídy, Tyrkysová šála do třetí. V části **Pro rodiče** je můžeš přejmenovat. Záložky zde vybírají přehled dítěte. Tlačítko **Hrát jako** rovnou otevře jeho mapu.
+1. Klepnutím na tučňáka vlevo nahoře vybereš dítě. Červená čepice chodí do první třídy, Tyrkysová šála do třetí. Ve stejné nabídce najdeš **Nastavení a záloha**. Zde můžeš dítě přejmenovat a zvolit obtížnost. Tlačítko **Hrát jako** rovnou otevře jeho mapu.
 2. Vyber místo na mapě. Začni Ledovým molem. Na mapě u rozehraných misí vidíš předmět, kde budeš pokračovat. Vlevo u vybrané mise mají hotové části fajfku a počty úkolů. Žlutá značka **Tady jsi** ukazuje, kde jsi skončil. V **Plánu mise** najdeš i zbývající čas celé mise a aktuální části. Tlačítko **Pokračovat** tě vrátí přímo do hry.
 3. Na začátku angličtiny klepej na obrázky a poslechni si osm slovíček. **Začít trénink** spustí časomíru. Opakované přehrání zadání nemá vliv na hodnocení. Nápovědy jsou jen ke čtení. V angličtině se u hádanky ukáže i krátká tichá animace. Klepnutím na obrázek ji můžeš zopakovat bez změny bodů. Při výběru z obrázků dostaneš nejdřív detail. Po dvou chybách uvidíš celou scénu a další indicii. Při omezení pohybu v zařízení zůstává ilustrace statická. Vysvětlení si můžeš přehrát po správné odpovědi.
 4. Výprava trvá 30 aktivních minut. Angličtina zabere 12 minut, matematika 8, čtení 7 a závěrečný únik 3 minuty. Úvody k blokům, pauzy a čas na skryté kartě se nepočítají. Po 75 sekundách bez dotyku či klávesy se hra pozastaví. Pauzu lze stisknout i ručně. Pokud v některém zapnutém předmětu ještě nemáš vyřešený úkol, čas se zastaví jednu sekundu před koncem bloku. Dokonči úkol klidně s nápovědou. Pak bude mise pokračovat.
@@ -18,6 +18,12 @@ Na počítači otevři `dist/index.html` v prohlížeči. Pokud používáš bal
 6. V **Moje iglú** najdete také **Společnou přípravu**. Jeden tučňák si poslechne anglický pokyn, druhý vyřeší početní úlohu. Pak můžete hrát původní Operaci Sardinka ve dvou. Bonus nemění přehled školních výsledků.
 
 ## Pro rodiče
+
+Přehled slouží jen ke čtení. Na tabletu jsou výsledky obou hráčů vedle sebe, na úzkém mobilu pod sebou. U každého vidíš týdenní aktivitu, samostatnost, rozehrané a hotové části misí i doporučené procvičení. Nastavení hry a správu zálohy otevřeš na mapě klepnutím na jméno hráče a potom na **Nastavení a záloha**.
+
+Podrobný záznam pokrývá nejvýše 240 úkolů každého hráče. Obsahuje čas, předmět, dovednost, obtížnost, misi, zadání, chybné volby, správnou možnost, opakování a použití žárovky. Přehled ukazuje šest posledních záznamů a rozpracované pokusy s chybou nebo nápovědou. Doba řešení vychází z herního časovače. Přehrání otázky se jako nápověda nepočítá. Pokud čas části vyprší po chybě nebo nápovědě, záznam zůstane označený jako nedokončený a nevstupuje do úspěšnosti.
+
+Rozpis po předmětech používá uložené záznamy za 30 dní. Doporučení zohledňují až 12 posledních vyřešených úkolů dané dovednosti za stejné období. Opakovaná potíž má přednost před ojedinělým zaváháním. Tři samostatná řešení v řadě doporučení vyřadí. Starší zálohy poskytují souhrny, bez domýšlení konkrétních odpovědí. Podrobnosti jsou součástí stejného uložení a rodinné zálohy jako postup ve hře.
 
 Každému hráči se zvlášť ukládá i výsledek posledního dokončení každé mise. U starších dokončení se zachoval počet splnění. Při opakování se ukazuje postup v novém pokusu.
 
@@ -27,14 +33,14 @@ Každé dítě začíná ve všech třech předmětech na střední obtížnosti
 
 ## Rodinná záloha na Sites
 
-1. **Na původním zařízení** otevři hru ve stejném prohlížeči a nech ji připojenou. Po první změně nebo při načtení existujícího postupu se automaticky vytvoří šifrovaná kopie obou dětí. Zkontroluj čas poslední zálohy v části **Pro rodiče → Rodinná záloha**.
+1. **Na původním zařízení** otevři hru ve stejném prohlížeči a nech ji připojenou. Po první změně nebo při načtení existujícího postupu se automaticky vytvoří šifrovaná kopie obou dětí. Zkontroluj čas poslední zálohy v části **Nabídka hráče → Nastavení a záloha → Rodinná záloha**.
 2. Vyber **Ukázat rodinný kód** a ulož si ho mimo tento prohlížeč, třeba do správce hesel. Dávej ho jen lidem, kterým chceš povolit čtení, přepsání i smazání zálohy. Rodičovská část je dostupná každému s přístupem k otevřené hře.
-3. **Na dalším zařízení** otevři stejnou adresu, vyber **Pro rodiče → Zadat rodinný kód → Najít zálohu**, porovnej výsledky a potvrď **Připojit a obnovit**. Oba místní profily a iglú se nahradí. Předchozí stav lze stáhnout v nabídce **Správa zálohování**. Pokud už mělo druhé zařízení vlastní kód, uschovej si před připojením i ten. Dvě dříve oddělené rodiny se automaticky neslučují.
-4. Při střídání zařízení nech před odchodem doběhnout zálohu. Na dalším zařízení se přenos zkontroluje při otevření, návratu z pozadí a během používání. Nové výsledky se použijí na mapě, rozehranou hru nepřeruší. Pokud obě zařízení zároveň změnila stejný profil, vyber v části **Pro rodiče → Vybrat postup** jednu ze dvou verzí. Změny různých dětí lze spojit, pokud si neodporují ve vybavení iglú.
+3. **Na dalším zařízení** otevři stejnou adresu, vyber **Nabídka hráče → Nastavení a záloha → Zadat rodinný kód → Najít zálohu**, porovnej výsledky a potvrď **Připojit a obnovit**. Oba místní profily a iglú se nahradí. Předchozí stav lze stáhnout v nabídce **Správa zálohování**. Pokud už mělo druhé zařízení vlastní kód, uschovej si před připojením i ten. Dvě dříve oddělené rodiny se automaticky neslučují.
+4. Při střídání zařízení nech před odchodem doběhnout zálohu. Na dalším zařízení se přenos zkontroluje při otevření, návratu z pozadí a během používání. Nové výsledky se použijí na mapě a v přehledu pro rodiče, rozehranou hru nepřeruší. Pokud obě zařízení zároveň změnila stejný profil, vyber v části **Nabídka hráče → Nastavení a záloha → Vybrat postup** jednu ze dvou verzí. Změny různých dětí lze spojit, pokud si neodporují ve vybavení iglú.
 
 Bez internetu hra ukládá dál v prohlížeči. Po návratu sítě se změny znovu odešlou. **Než smažeš data prohlížeče, ověř poslední úspěšné uložení a uschovej si kód.** Bez kódu ani původního prohlížeče nelze serverovou kopii otevřít. Ve správě zálohování lze odesílání pozastavit nebo serverovou kopii smazat. Smazání serverové kopie ponechá místní postup na zařízeních.
 
-Záloha do souboru je dostupná přes **Pro rodiče → Uložit zálohu**. Je to čitelný soubor s údaji o obou dětech bez rodinného kódu. Chraň ho stejně jako výsledky dětí. Přes **Načíst zálohu** můžeš výsledky vrátit i bez serveru. Po importu se při zapnuté synchronizaci přenesou také na server. Rozbalený ZIP používá pouze místní ukládání a přenos souborem.
+Záloha do souboru je dostupná přes **Nabídka hráče → Nastavení a záloha → Uložit zálohu**. Je to čitelný soubor s údaji o obou dětech bez rodinného kódu. Chraň ho stejně jako výsledky dětí. Přes **Načíst zálohu** můžeš výsledky vrátit i bez serveru. Po importu se při zapnuté synchronizaci přenesou také na server. Rozbalený ZIP používá pouze místní ukládání a přenos souborem.
 
 ## Hlasy
 
@@ -42,9 +48,9 @@ Záloha do souboru je dostupná přes **Pro rodiče → Uložit zálohu**. Je to
 
 ## Aktualizace a obnova
 
-Na Sites nech při prvním spuštění hru chvíli připojenou k internetu. V podporovaných prohlížečích se na pozadí připraví kompletní verze včetně zvuků. Další verze se kontroluje při otevření, návratu do hry, obnovení připojení a každých 15 minut na viditelné kartě. Při výpadku zůstane funkční poslední kompletní verze. Až je aktualizace připravená, objeví se zpráva v části **Pro rodiče**. Nová verze se použije po zavření všech karet a oken Akademie a dalším otevření. Soubor rozbalený ze ZIP se automaticky neaktualizuje.
+Na Sites nech při prvním spuštění hru chvíli připojenou k internetu. V podporovaných prohlížečích se na pozadí připraví kompletní verze včetně zvuků. Další verze se kontroluje při otevření, návratu do hry, obnovení připojení a každých 15 minut na viditelné kartě. Při výpadku zůstane funkční poslední kompletní verze. Až je aktualizace připravená, objeví se zpráva v části **Nabídka hráče → Nastavení a záloha**. Nová verze se použije po zavření všech karet a oken Akademie a dalším otevření. Soubor rozbalený ze ZIP se automaticky neaktualizuje.
 
-Oba profily, rozehrané úlohy, čas, odměny a iglú se ukládají do původního záznamu `sardinka.akademie.v1` po změnách i každou aktivní sekundu. Hra udržuje druhou ověřenou kopii. Při prvním načtení nového vydání navíc uloží dosavadní stav. V **Pro rodiče → Stáhnout stav před aktualizací** lze tuto kopii uložit do souboru a přes **Načíst zálohu** vrátit. Přepíše se tím postup od aktualizace u obou dětí. Při poškození hlavního záznamu se hra pokusí obnovit poslední použitelnou místní kopii. Vymazáním dat webu přijdeš o místní kopie a uložený rodinný kód. Na Sites se navíc uchovává poslední úspěšně odeslaný stav.
+Oba profily, rozehrané úlohy, čas, odměny a iglú se ukládají do původního záznamu `sardinka.akademie.v1` po změnách i každou aktivní sekundu. Hra udržuje druhou ověřenou kopii. Při prvním načtení nového vydání navíc uloží dosavadní stav. V **Nabídka hráče → Nastavení a záloha → Stáhnout stav před aktualizací** lze tuto kopii uložit do souboru a přes **Načíst zálohu** vrátit. Přepíše se tím postup od aktualizace u obou dětí. Při poškození hlavního záznamu se hra pokusí obnovit poslední použitelnou místní kopii. Vymazáním dat webu přijdeš o místní kopie a uložený rodinný kód. Na Sites se navíc uchovává poslední úspěšně odeslaný stav.
 
 ## Údržba
 
@@ -63,6 +69,7 @@ Pro opakování rozšířeného auditu slouží následující příkazy.
 
 - `npm run test:scenes` ověří všech 48 ilustrací, animace i zobrazení při omezení pohybu.
 - `npm run test:content` ověří vzorek 216 000 zadání, rozvrhy, obtížnost a import záloh.
+- Při náhledu na portu 4777 ověří `npm run test:parents` rodičovský náhled bez ovládacích prvků, záznam chyb i nápověd a nezměněný postup po návratu. Podporuje `URL` a `WEBKIT=1`.
 - Při náhledu na portu 4777 ověří `npm run test:overview` přehled, stav částí v plánu, návrat k uložené otázce a pexesu, přepnutí hráče a opakování mise. Podporuje `URL` a `WEBKIT=1`.
 - Při zapnutém náhledu na portu 4777 spusť `npm run test:boundary` a `npm run test:campaign`. První kontroluje přerušení, nečinnost, blok bez odpovědi a poškozenou zálohu. Druhý projde všech šest misí s každým profilem. Oba testy podporují `URL` a `WEBKIT=1` a pracují s novými profily prohlížeče.
 - Pro přechod mezi dvěma verzemi, které mají aktivní službu pro hraní bez internetu, použij `ACTIVE_SW=1 OLD_DIST=test-results/release-before-audit npm run test:update`. Před sestavením si do uvedeného adresáře ulož předchozí `dist`. Bez `ACTIVE_SW` se ověřuje i přechod ze staré verze bez této služby.

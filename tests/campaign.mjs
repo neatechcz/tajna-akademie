@@ -112,9 +112,11 @@ try{
       console.log(e.name(),k.grade,l.title,k.xp,k.fish,k.history[0].seconds,'OK')
     }
     await tap('Pro rodiče')
-    await page.locator('.metrics').waitFor()
-    console.log('Report',await page.locator('.metrics strong').allTextContents())
-    assert.deepEqual(await page.locator('.metrics strong').allTextContents(),['180','6','48','100 %'])
+    const report=page.locator('.kidSummary').nth(idx)
+    await report.locator('.metrics').waitFor()
+    assert.equal(await page.locator('.kidSummary').count(),2)
+    console.log('Report',await report.locator('.metrics strong').allTextContents())
+    assert.deepEqual(await report.locator('.metrics strong').allTextContents(),['180','6','48','100 %'])
     await page.locator('.navTab').first().tap()
   }
   assert.deepEqual(errors,[])

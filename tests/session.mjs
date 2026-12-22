@@ -1,3 +1,4 @@
+import {settings} from './settings.mjs'
 import {chromium} from 'playwright'
 import {pathToFileURL} from 'node:url'
 import {resolve} from 'node:path'
@@ -106,7 +107,7 @@ try{
  assert.deepEqual((await family()).decor,['lights'])
  await page.locator('.navTab').first().click()
  assert.equal(await page.locator('h1').innerText(),'Rybí trh')
- await click('Pro rodiče')
+ await settings(page)
  await page.getByLabel('Zadat další misi').selectOption('4')
  await page.getByLabel('Obtížnost • Angličtina').selectOption('3')
  await page.locator('.navTab').first().click()
