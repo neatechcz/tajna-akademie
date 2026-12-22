@@ -14,7 +14,9 @@
     "test:hints": "node tests/hints.mjs",
     "test:boundary": "node tests/boundary.mjs",
     "test:campaign": "node tests/campaign.mjs",
-    "test:content": "node tests/content-audit.mjs"
+    "test:content": "node tests/content-audit.mjs",
+    "test:cloud": "node tests/cloud.mjs",
+    "test:cloud-play": "node tests/cloud-play.mjs"
   },
   "dependencies": {
     "@fontsource-variable/nunito": "^5.3.1",

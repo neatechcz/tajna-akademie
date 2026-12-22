@@ -3,6 +3,7 @@ import {parseBackup} from './backup.js'
 
 // The original key is shared with the first published version. Never clear it on upgrade.
 export const storageKey='sardinka.akademie.v1'
+export const linkKey=storageKey+'.cloud-v1'
 const mirror=storageKey+'.copy'
 const checkpoint=storageKey+'.before-update'
 const release=storageKey+'.release'
@@ -27,7 +28,10 @@ export function openProgress(store,build) {
       // An older tab must never downgrade data produced by a future schema.
       let version
       try {version=JSON.parse(lastSaved)?.version} catch { /* truncated JSON */ }
-      const fallback=valid(store.getItem(mirror))||previous
+      // Prefer the last confirmed sync over a potentially much older build checkpoint.
+      let synced
+      try{synced=valid(JSON.stringify(JSON.parse(store.getItem(linkKey))?.base))}catch{ /* damaged metadata */ }
+      const fallback=valid(store.getItem(mirror))||synced||previous
       if(version!=null && version!==1) {
         locked=true
         state.warn='Tento postup patří jiné verzi hry. Zavři všechny karty Akademie a otevři ji znovu. Původní data jsou chráněná.'

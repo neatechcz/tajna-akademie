@@ -1,4 +1,4 @@
-import React,{useReducer,useState,useEffect} from 'react'
+import React,{useReducer,useState,useEffect,useRef} from 'react'
 import {createRoot} from 'react-dom/client'
 import {MapTrifold,House,Notebook,ShieldCheck,CaretDown,CheckCircle,Clock,ChartBar,Play,FlagPennant,IconContext,SpeakerHigh,Compass,ArrowRight} from '@phosphor-icons/react'
 import '@fontsource-variable/nunito'
@@ -10,6 +10,8 @@ import {speak,silence,chime} from './sound'
 import {Base,NotebookPage,Parents} from './family'
 import {Training} from './training'
 import {openProgress,storageKey} from './storage'
+import {createCloud} from './cloud'
+import {CloudNotice} from './cloud-panel'
 import {watchUpdates} from './updates'
 
 const build=document.querySelector('meta[name="akademie-build"]')?.content
@@ -17,6 +19,9 @@ let store
 try {store=window.localStorage} catch { /* browser blocks storage */ }
 const progress=openProgress(store,build)
 const data=progress.data
+// Never send saved games to static mirrors, the extracted ZIP or third-party hosts.
+const hosted=['https://tajna-akademie.soukupvaclav.chatgpt.site','http://127.0.0.1:4789'].includes(location.origin)
+const cloud=hosted&&store&&globalThis.crypto?.subtle?createCloud(store,progress):null
 const tabs=[['Mise',MapTrifold],['Moje iglú',House],['Deník',Notebook]]
 const pages=['home','base','notebook','parents']
 
@@ -84,9 +89,17 @@ function App(){
     return ()=>window.removeEventListener('storage',onStorage)
   },[])
   const [index,select]=useState(()=>recommend(k,lessons.length))
-  const save=(snapshot=f)=>{
+  const safePage=useRef(false)
+  safePage.current=page==='home'&&!chooser&&!stale
+  useEffect(()=>cloud?.watch(()=>safePage.current&&!document.querySelector('dialog[open]'),()=>{
+    select(recommend(f.kids[f.active],lessons.length))
+    refresh()
+  }),[])
+  useEffect(()=>{if(page==='home'||page==='parents')cloud?.schedule(250)},[page])
+  const save=(snapshot=f,delay=850)=>{
     const result=progress.save(snapshot)
     if(result==='stale'){silence();conflict(true);return false}
+    if(result)cloud?.changed(delay)
     refresh()
     return result
   }
@@ -114,6 +127,7 @@ function App(){
   </section></main>
   const props={f,k,save,go,warning:progress.warn}
   return <IconContext.Provider value={{size:23,weight:'bold'}}>
+    {cloud&&page==='home'&&<CloudNotice cloud={cloud} show={()=>go('parents')}/>}
     {progress.warn&&<div role="alert" className="warning">{progress.warn}</div>}
     {progress.restored&&page!=='training'&&<div className="warning" role="status">Postup se podařilo obnovit z automatické zálohy.</div>}
     {page==='training'?<Training {...props}/>:<>
@@ -137,7 +151,7 @@ function App(){
       {page==='home'&&<Missions {...props} index={index} select={select} play={play}/>}
       {page==='base'&&<Base {...props}/>}
       {page==='notebook'&&<NotebookPage {...props}/>}
-      {page==='parents'&&<Parents {...props} pickPlayer={pickPlayer} before={progress.before} ready={ready}/>}
+      {page==='parents'&&<Parents {...props} cloud={cloud} pickPlayer={pickPlayer} before={progress.before} ready={ready}/>}
     </main>
     <footer className="voiceNote">Hlasy v nahrávkách vytvořila umělá inteligence.</footer>
     {chooser&&<Pop title="Kdo dnes hraje?" close={()=>choose(false)}>

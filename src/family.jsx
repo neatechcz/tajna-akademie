@@ -79,7 +79,7 @@ export function NotebookPage({k,f,save}){
   </>
 }
 
-export function Parents({k,f,save,before,ready,pickPlayer}){
+export function Parents({k,f,save,before,ready,pickPlayer,cloud}){
   const [which,setWhich]=useState(f.active)
   const kid=f.kids[which]
   const weekly=week(kid)
@@ -130,6 +130,6 @@ export function Parents({k,f,save,before,ready,pickPlayer}){
       })}
       <p>Automatický režim začíná na střední. Po pěti samostatně vyřešených úkolech v řadě úroveň zvýší. Po dvou s pomocí v řadě ji sníží. Nahrávku lze přehrávat bez omezení.</p>
     </div>
-    <Transfer f={f} save={save} before={before} ready={ready}/>
+    <Transfer cloud={cloud} f={f} save={save} before={before} ready={ready}/>
   </>
 }

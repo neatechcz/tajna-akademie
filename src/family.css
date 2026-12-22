@@ -75,3 +75,13 @@ main>.sectionTitle:first-child{margin-top:32px}
 
 .filters .playProfile{background:var(--mint);color:var(--ink);border-color:var(--mint);overflow-wrap:anywhere;min-width:0}
 .filters .playProfile:hover{background:#97feed}
+
+.cloudPanel h3,.cloudActions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.cloudPanel h3 svg,.cloudPanel .cloudOk{color:var(--mint)}
+.cloudActions{margin-top:16px}
+.cloudActions button{min-height:48px;padding-block:9px}
+.cloudJoin,.cloudJoin label,.savePreview{display:grid;gap:10px;min-width:0}
+.cloudJoin input,.familyCode,.savePreview{border:1px solid #52698e;background:var(--bg);border-radius:14px;color:var(--white);padding:14px;width:100%;min-width:0;overflow-wrap:anywhere}
+.familyCode{color:var(--mint);font:700 19px/1.6 monospace;user-select:all;-webkit-user-select:all;text-align:center}
+.warning button{color:inherit;text-decoration:underline;font-weight:900}
+@media(max-width:540px){.cloudActions button{width:100%}}

@@ -164,7 +164,7 @@ export function Training({f,k,save,go,warning}){
         if(f.sound)chime('win')
         window.scrollTo(0,0)
       }
-      save()
+      save(f,c.intro||c.elapsed===duration?0:15000)
     },1000)
     return ()=>clearInterval(timer)
   },[paused,!!c?.intro,id,waiting])

@@ -1,9 +1,10 @@
 import React,{useState,useRef} from 'react'
 import {DownloadSimple,UploadSimple} from '@phosphor-icons/react'
 import {parseBackup} from './backup'
+import {CloudPanel} from './cloud-panel'
 import {Pop} from './ui'
 
-export function Transfer({f,save,before,ready}){
+export function Transfer({f,save,before,ready,cloud}){
   const [backup,setBackup]=useState(null)
   const [error,setError]=useState('')
   const input=useRef(null)
@@ -24,9 +25,11 @@ export function Transfer({f,save,before,ready}){
       setBackup(parseBackup(await file.text()))
     }catch{setError('Tento soubor není platná záloha Akademie. Uložený postup se nezměnil.')}
   }
-  return <section className="panel report">
+  return <>
+    {cloud&&<CloudPanel cloud={cloud} f={f} download={download}/>}
+    <section className="panel report">
     <h3>Záloha a přenos</h3>
-    <p>Oba profily a iglú jsou uložené v tomto prohlížeči. Pro přenos na jiné zařízení ulož zálohu a tam ji načti.</p>
+    <p>Oba profily i iglú si můžeš uložit do souboru. Soubor neobsahuje rodinný kód.</p>
     <div className="actions" style={{marginTop:16,flexWrap:'wrap',gap:12}}>
       <button className="secondary" onClick={()=>download(f,'')}><DownloadSimple/>Uložit zálohu</button>
       <button className="secondary" onClick={()=>input.current.click()}><UploadSimple/>Načíst zálohu</button>
@@ -36,12 +39,13 @@ export function Transfer({f,save,before,ready}){
     {ready&&<p role="status">Aktualizace je stažená. Až dohrajete, zavřete všechny karty Akademie. Při dalším otevření se spustí nová verze.</p>}
     {error&&<p role="alert">{error}</p>}
     {backup&&<Pop title="Obnovit ze zálohy?" close={()=>setBackup(null)}>
-      <p>Záloha pro profily {backup.kids[0].name} a {backup.kids[1].name} nahradí místní výsledky, nastavení i iglú. Postupy se nesloučí.</p>
+      <p>Záloha pro profily {backup.kids[0].name} a {backup.kids[1].name} nahradí místní výsledky, nastavení i iglú. Postupy se nesloučí. {cloud&&'Při zapnutém zálohování se obnovený postup přenese i na server.'}</p>
       <button className="primary" onClick={()=>{
         if(save(backup))location.reload()
         else{setBackup(null);setError('Zálohu se nepodařilo uložit.')}
       }}>Obnovit obě děti</button>
       <button className="secondary" onClick={()=>setBackup(null)}>Zrušit</button>
     </Pop>}
-  </section>
+    </section>
+  </>
 }
