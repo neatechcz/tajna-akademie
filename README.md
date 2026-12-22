@@ -12,7 +12,7 @@ Na počítači otevři `dist/index.html` v prohlížeči. Pokud používáš bal
 
 1. Klepnutím na tučňáka vlevo nahoře vybereš dítě. Červená čepice chodí do první třídy, Tyrkysová šála do třetí. V části **Pro rodiče** je můžeš přejmenovat. Záložky zde vybírají přehled dítěte. Tlačítko **Hrát jako** rovnou otevře jeho mapu.
 2. Vyber místo na mapě. Začni Ledovým molem. Tlačítko **Plán mise** ukáže časový rozpis.
-3. Na začátku angličtiny klepej na obrázky a poslechni si osm slovíček. **Začít trénink** spustí časomíru. Opakované přehrání zadání nemá vliv na hodnocení. Nápovědy jsou jen ke čtení. V angličtině dostaneš krátkou hádanku v angličtině. Když dvakrát zkusíš špatnou odpověď, objeví se jiná indicie. Vysvětlení si můžeš přehrát po správné odpovědi.
+3. Na začátku angličtiny klepej na obrázky a poslechni si osm slovíček. **Začít trénink** spustí časomíru. Opakované přehrání zadání nemá vliv na hodnocení. Nápovědy jsou jen ke čtení. V angličtině se u hádanky ukáže i krátká tichá animace. Klepnutím na obrázek ji můžeš zopakovat bez změny bodů. Při výběru z obrázků dostaneš nejdřív detail. Po dvou chybách uvidíš celou scénu a další indicii. Při omezení pohybu v zařízení zůstává ilustrace statická. Vysvětlení si můžeš přehrát po správné odpovědi.
 4. Výprava trvá 30 aktivních minut. Angličtina zabere 12 minut, matematika 8, čtení 7 a závěrečný únik 3 minuty. Úvody k blokům, pauzy a čas na skryté kartě se nepočítají. Po 75 sekundách bez dotyku či klávesy se hra pozastaví. Pauzu lze stisknout i ručně. Pokud v některém zapnutém předmětu ještě nemáš vyřešený úkol, čas se zastaví jednu sekundu před koncem bloku. Dokonči úkol klidně s nápovědou. Pak bude mise pokračovat.
 5. Úkol s nápovědou nebo po opravě má hodnotu 2 XP, samostatně vyřešený úkol 5 XP. Za každých pět úkolů dostaneš jednu sardinku, za dokončenou misi deset navíc. V iglú je můžeš utratit za společné vybavení. V **Deníku** najdeš odznaky a slovníček.
 6. V **Moje iglú** najdete také **Společnou přípravu**. Jeden tučňák si poslechne anglický pokyn, druhý vyřeší početní úlohu. Pak můžete hrát původní Operaci Sardinka ve dvou. Bonus nemění přehled školních výsledků.
@@ -47,6 +47,7 @@ Oba profily, rozehrané úlohy, čas, odměny a iglú se ukládají do původní
 ## Údržba
 
 - [Audit hry a ověření oprav z 22. prosince 2026](docs/audit-2026-12-22.md)
+- [Vyzkoušet všech 48 animovaných nápověd bez zápisu výsledků](docs/animovane-napovedy.html)
 - [Jak připravit další učivo](docs/lekce.md)
 - [Zdroj ilustrací a zadání pro ImageGen](docs/ilustrace.md)
 
@@ -58,6 +59,7 @@ Před vydáním spusť i `npm run test:update` a `npm run test:hints`. Při nast
 
 Pro opakování rozšířeného auditu slouží následující příkazy.
 
+- `npm run test:scenes` ověří všech 48 ilustrací, animace i zobrazení při omezení pohybu.
 - `npm run test:content` ověří vzorek 216 000 zadání, rozvrhy, obtížnost a import záloh.
 - Při zapnutém náhledu na portu 4777 spusť `npm run test:boundary` a `npm run test:campaign`. První kontroluje přerušení, nečinnost, blok bez odpovědi a poškozenou zálohu. Druhý projde všech šest misí s každým profilem. Oba testy podporují `URL` a `WEBKIT=1` a pracují s novými profily prohlížeče.
 - Pro přechod mezi dvěma verzemi, které mají aktivní službu pro hraní bez internetu, použij `ACTIVE_SW=1 OLD_DIST=test-results/release-before-audit npm run test:update`. Před sestavením si do uvedeného adresáře ulož předchozí `dist`. Bez `ACTIVE_SW` se ověřuje i přechod ze staré verze bez této služby.

@@ -24,7 +24,7 @@ const quiet=async action=>{
   await page.waitForTimeout(100)
   assert.deepEqual(await voiceCalls(),before,'hint started a voice')
   assert.equal(await page.locator('.feedback button.inlineVoice').count(),0)
-  assert.equal(await page.locator('.feedback [lang=en]').count(),1)
+  assert.equal(await page.locator('.feedback p[lang=en]').count(),1)
 }
 const checkAudio=async file=>{
   await page.waitForFunction(path=>window.played.at(-1)?.endsWith(path),file.slice(1))
@@ -85,7 +85,26 @@ try{
       assert.ok(!seen.has(q.word))
       seen.add(q.word)
       if(!i)await checkAudio(en[q.audio])
+      assert.equal(await page.locator('.clueStage').count(),0)
       await quiet(()=>tap('Nápověda'))
+      const art=page.locator('.clueStage > svg')
+      assert.equal(await art.count(),1)
+      assert.equal((await art.getAttribute('viewBox'))!=='0 0 160 104',q.choices.every(v=>/\p{Extended_Pictographic}/u.test(v)))
+      if(!i){
+        const earlier=await active()
+        const previous=await art.elementHandle()
+        await quiet(()=>tap('Přehrát animaci znovu'))
+        assert.ok(!await previous.evaluate(el=>el.isConnected))
+        assert.ok(await art.evaluate(svg=>svg.getAnimations({subtree:true}).length>0))
+        const later=await active()
+        assert.deepEqual(later.current.task,earlier.current.task)
+        assert.deepEqual([later.xp,later.fish],[earlier.xp,earlier.fish])
+        for(const [width,height] of [[320,640],[390,844],[1024,768],[1180,820],[820,1180]]){
+          await page.setViewportSize({width,height})
+          assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+          if(width===390||width===1024)await page.screenshot({path:'test-results/scenes/game-'+engine.name()+'-'+grade+'-'+width+'.png',fullPage:true})
+        }
+      }
       const feedback=await page.locator('.feedback p').innerText()
       assert.ok(feedback.includes(q.hint),feedback)
       assert.equal(await page.locator('.hintExample').count(),0)
@@ -100,8 +119,10 @@ try{
         assert.equal(await page.locator('.feedback strong').innerText(),'Další nápověda')
         assert.equal(await page.locator('.feedback p').innerText(),englishHelp(q,ref,2).hint)
         assert.equal(await page.locator('.choice.right').count(),0)
+        assert.equal(await art.getAttribute('viewBox'),'0 0 160 104')
       }
       await page.locator('.choice').nth(q.correct).tap()
+      assert.equal(await page.locator('.clueStage').count(),0)
       assert.equal(await page.getByLabel('Přečíst vysvětlení').count(),1)
       assert.equal(await page.locator('.choice.right').innerText(),q.choices[q.correct])
       await tap('Další')
@@ -110,7 +131,7 @@ try{
     assert.equal((await active()).xp,16)
     await tap('Pozastavit')
     await tap('Uložit a odejít')
-    console.log('Grade',grade,'eight distinct tasks, silent English hints, replay, corrections, memory and points OK')
+    console.log('Grade',grade,'eight distinct tasks, silent animated English hints, replay, mobile and tablet layouts, corrections, memory and points OK')
   }
   assert.deepEqual(errors,[])
 } finally{await browser.close()}

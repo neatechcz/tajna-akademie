@@ -1,0 +1,54 @@
+.visualClue{
+  width:100%;display:flex;align-items:center;text-align:left;gap:18px;
+  padding:10px 18px 10px 10px;background:#102141;border:1px solid #3b5682;border-radius:20px;
+  scroll-margin-block:14px
+}
+.clueStage{width:clamp(152px,23%,192px);position:relative;flex:none;overflow:hidden;border-radius:13px;background:#35476d;isolation:isolate}
+.clueStage>svg{display:block;width:100%;height:auto;aspect-ratio:160/104}
+.againArt{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:flex-end;width:100%;height:100%;padding:5px;border-radius:inherit}
+.againArt:focus-visible{outline-offset:-3px}
+.againArt span{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#102141c9;color:white}
+.clueCopy{min-width:0}
+.visualClue .clueCopy strong{display:flex;align-items:center;gap:6px;color:var(--gold);font-size:17px;font-weight:900}
+.visualClue .clueCopy p{font-size:clamp(17px,2vw,20px);color:#eff7ff;line-height:1.35;margin-top:5px;font-weight:750}
+.clueMotion{transform-box:view-box;animation:clueSway 1.7s ease-in-out 2}
+.clue-puff{animation-name:cluePuff}
+.clue-hop{animation-name:clueHop}
+.clue-twinkle{animation-name:clueTwinkle}
+.clue-turn{animation-name:clueTurn;animation-timing-function:linear}
+.training:has(dialog[open]) .clueMotion{animation-play-state:paused}
+@keyframes clueSway{0%,100%{transform:none}43%,54%{transform:var(--to)}}
+@keyframes cluePuff{0%{opacity:0}15%,100%{transform:none;opacity:1}78%,90%{transform:var(--to);opacity:0}}
+@keyframes clueHop{0%,14%,86%,100%{transform:none}42%,48%{transform:var(--to);animation-timing-function:ease-in}76%{transform:translateY(2px)}}
+@keyframes clueTwinkle{0%,100%{transform:scale(1)}36%{transform:scale(.18) rotate(-30deg);opacity:.28}64%{transform:scale(1.2) rotate(12deg)}}
+@keyframes clueTurn{to{transform:var(--to)}}
+@media (prefers-reduced-motion:reduce){
+  .clueMotion{animation:none}
+  .againArt{display:none}
+}
+.duo .visualClue{flex-direction:column;gap:8px;padding:10px}
+.duo .clueStage{width:156px}
+.duo .clueCopy strong{justify-content:center}
+.duo .clueCopy p{text-align:center;font-size:16px}
+@media(max-width:740px){
+  .visualClue{gap:12px;padding:9px;border-radius:16px}
+  .clueStage{width:36%}
+  .visualClue .clueCopy p,.visualClue .clueCopy strong{font-size:16px}
+  .againArt{padding:3px}
+  .againArt span{width:21px;height:21px}
+  .againArt span svg{width:15px;height:15px}
+}
+@media(max-width:490px){
+  .visualClue{display:grid;grid-template-columns:1fr;gap:8px;text-align:center;justify-items:center}
+  .clueStage{width:min(170px,76%)}
+  .visualClue .clueCopy strong{justify-content:center}
+}
+@media(min-width:741px) and (max-height:840px){
+  .gameBox.task{gap:14px;padding-block:16px}
+  .task .answers{margin-block:5px}
+  .task .choice{min-height:84px}
+  .task .pictures .choice{min-height:100px}
+  .training{padding-top:14px}
+  .training .timeline{margin-block:12px}
+  .task .clueStage{width:156px}
+}

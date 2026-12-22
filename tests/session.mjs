@@ -41,7 +41,7 @@ const silentHint=async()=>{
   await click('Nápověda')
   const q=(await c()).task.q
   for(const offset of [1,2])await page.locator('.choice').nth((q.correct+offset)%q.choices.length).click()
-  assert.equal(await page.locator('.feedback .inlineVoice').count(),0)
+  assert.equal(await page.locator('.feedback .inlineVoice,.clueStage').count(),0)
   assert.deepEqual(await page.evaluate(()=>window.voiceAttempts),before)
 }
 const advance=async n=>{

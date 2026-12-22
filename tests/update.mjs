@@ -113,8 +113,9 @@ try {
   await click('Pokračovat')
   const task=(await kid()).current.task
   await page.locator('.choice').first().waitFor()
-  assert.equal(await page.locator('.feedback [lang=en]').innerText(),englishHelp(task.q,task.ref).hint)
+  assert.equal(await page.locator('.feedback p[lang=en]').innerText(),englishHelp(task.q,task.ref).hint)
   assert.equal(await page.locator('.feedback .inlineVoice').count(),0)
+  assert.equal(await page.locator('.feedback .clueStage > svg').count(),1)
   await page.evaluate(()=>window.sessionMarker='in progress')
   release='broken'
   assert.equal(await update(),'redundant')

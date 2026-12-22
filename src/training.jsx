@@ -1,7 +1,7 @@
 import React,{useState,useEffect,useRef} from 'react'
 import {Pause,Play,ArrowRight,SpeakerHigh,Lightbulb,Check,House,Star,FloppyDisk} from '@phosphor-icons/react'
 import {lessons,englishIntro,finishPrompt} from './content'
-import {englishHelp} from './questions'
+import {VisualClue} from './visual-clue'
 import {freshTask,roundComplete,roundLabel,pairs} from './tasks'
 import {duration,tick,needsAnswer,subject,segment,difficulty,names,record,finish} from './progress'
 import {clock,Sound,Pop,Sprite,Fish,steps} from './ui'
@@ -36,7 +36,7 @@ function Task({f,k,save,next}){
   const {q,ref,solved,tried,assisted}=task
   const read=(text,lang)=>{f.sound=true;save();speak(text,lang)}
   const lang=ref.subject==='en'
-  const {hint,example}=lang?englishHelp(q,ref,tried.length):q
+  const {hint,example}=q
   const more=!lang&&tried.length>=2
   const feedback=solved?q.explain:more?'Správnou možnost jsem ti označil. '+q.explain:hint
   const reveal=()=>{
@@ -84,8 +84,9 @@ function Task({f,k,save,next}){
       </button>
     })}</div>
     <div className={'feedback '+(solved?'success':'')} aria-live="polite">
-      {solved||assisted?<div><strong>{solved?(assisted?'A je to! +2 XP':'Správně! +5 XP')+(c.total%5===0?' a 1 sardinka':''):more?'Řešení':lang&&tried.length>=2?'Další nápověda':'Nápověda'}</strong>
-        <p lang={lang&&!solved?'en':'cs'}>{feedback} {!solved&&!more&&example&&<b className="hintExample">{example}</b>}
+        {lang&&assisted&&!solved?<VisualClue q={q} settings={ref} misses={tried.length}/>:
+        solved||assisted?<div><strong>{solved?(assisted?'A je to! +2 XP':'Správně! +5 XP')+(c.total%5===0?' a 1 sardinka':''):more?'Řešení':'Nápověda'}</strong>
+        <p>{feedback} {!solved&&!more&&example&&<b className="hintExample">{example}</b>}
           {solved&&<button className="inlineVoice" aria-label="Přečíst vysvětlení" onClick={()=>read(q.explain)}><SpeakerHigh size={19}/></button>}
         </p>
       </div>:<button className="secondary" onClick={reveal}><Lightbulb/>Nápověda</button>}

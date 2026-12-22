@@ -16,7 +16,9 @@
     "test:campaign": "node tests/campaign.mjs",
     "test:content": "node tests/content-audit.mjs",
     "test:cloud": "node tests/cloud.mjs",
-    "test:cloud-play": "node tests/cloud-play.mjs"
+    "test:cloud-play": "node tests/cloud-play.mjs",
+    "test:scenes": "node tests/scenes.mjs",
+    "gallery": "node scripts/clue-gallery.mjs"
   },
   "dependencies": {
     "@fontsource-variable/nunito": "^5.3.1",

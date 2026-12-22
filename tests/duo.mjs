@@ -21,6 +21,7 @@ try{
    for(let i=0;i<await choices.count();i++){
      await choices.nth(i).click()
      if(await page.locator('dialog .right').count())break
+     assert.equal(await page.locator('dialog .clueStage').count(),n===0?1:0)
    }
    await page.locator('dialog .primary').click()
  }
