@@ -22,17 +22,41 @@ export function plan(kid){
     id,goal:goals[id]+(kid.priority===id?Math.ceil(goals[id]/3):0)
   }))
 }
-// Read old timed saves without changing them until the player resumes.
-export function itinerary(c){
-  if(c.stage!=null)return c
+// Validate the original subject before considering whether it is already complete.
+export function storedStage(c){
+  if(c.stage!=null)return c.stage
   let time=c.elapsed,stage=0
   while(stage<c.parts.length-1&&time>=c.parts[stage].seconds)time-=c.parts[stage++].seconds
-  const parts=c.parts.map(({id},i)=>{
-    const count=id==='escape'?c.minigame?.round??0:c.counts[id]
-    const pending=i===stage&&(id==='escape'||c.task&&!c.task.solved)
-    return {id,goal:i<stage?Math.max(1,count):Math.max(goals[id],count+Number(!!pending))}
-  })
+  return stage
+}
+// Read old timed saves without changing them until the player resumes.
+export function itinerary(c){
+  const stage=storedStage(c)
+  let parts=c.parts
+  if(c.stage==null){
+    parts=parts.map(({id},i)=>{
+      const count=id==='escape'?c.minigame?.round??0:c.counts[id]
+      const goal=id==='escape'?Math.max(goals.escape,count+1):goals[id]
+      return {id,goal:i<stage?Math.max(1,count):goal}
+    })
+  }
+  const {id,goal}=parts[stage]
+  // The first untimed release expanded a legacy quota to count + 1.
+  // Never move a regular final answer past its feedback screen or skip a priority block.
+  const excess=goal>goals[id]&&goal!==goals[id]+Math.ceil(goals[id]/3)
+  const orphan=goal===c.counts[id]&&!c.task?.solved&&!c.intro
+  if(id!=='escape'&&c.counts[id]>=goals[id]&&(c.stage==null||excess||orphan)){
+    return {stage:stage+1,parts:parts.map((p,i)=>i===stage?{id,goal:c.counts[id]}:p),
+      task:null,minigame:null,intro:true}
+  }
   return {stage,parts}
+}
+function resume(kid){
+  const c=kid.current,next=itinerary(c)
+  if(next.task===null&&c.task&&!c.task.solved&&(c.task.tried.length||c.task.hintUsed)){
+    logAnswer(kid,c.task,{unfinished:true})
+  }
+  Object.assign(c,next)
 }
 export function recommend(kid,count){
   const ids=Array.from({length:count},(_,i)=>i)
@@ -42,7 +66,7 @@ export function missionSession(kid,lesson){
   return kid.current?.lesson===lesson?kid.current:kid.saved[lesson]
 }
 export function start(kid,lesson){
-  if(kid.current?.lesson===lesson){Object.assign(kid.current,itinerary(kid.current));return}
+  if(kid.current?.lesson===lesson){resume(kid);return}
   if(kid.current) kid.saved[kid.current.lesson]=kid.current
   kid.current=null
   kid.current=kid.saved[lesson] || {
@@ -50,7 +74,7 @@ export function start(kid,lesson){
     task:null,counts:{en:0,math:0,read:0}, total:0,right:0,fish:0,
     intro:true, minigame:null
   }
-  Object.assign(kid.current,itinerary(kid.current))
+  resume(kid)
   delete kid.saved[lesson]
 }
 export function segment(kid) {

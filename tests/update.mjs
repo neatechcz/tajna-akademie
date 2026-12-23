@@ -78,6 +78,55 @@ try {
     assert.ok(previous&&previous!==build,'ACTIVE_SW=1 requires OLD_DIST with another active build')
     await page.waitForFunction(()=>!!navigator.serviceWorker.controller,null,{timeout:30000})
   }
+  if(process.env.NINTH){
+    const {family,start}=await import('../src/progress.js')
+    const {question}=await import('../src/questions.js')
+    const f=family(),k=f.kids[0]
+    f.sound=false
+    start(k,0)
+    const c=k.current
+    delete c.stage
+    c.parts=['en','math','read','escape'].map((id,i)=>({id,seconds:[720,480,420,180][i]}))
+    Object.assign(c,{elapsed:558,total:69,right:60,intro:false,counts:{en:69,math:0,read:0}})
+    c.fresh={...c.counts}
+    const ref={subject:'en',lesson:0,grade:1,index:69,level:2,seed:c.seed}
+    c.task={ref,q:question(ref),tried:[],assisted:false,solved:false}
+    k.xp=318;k.fish=17
+    await page.evaluate(([key,raw])=>localStorage.setItem(key,raw),[storageKey,JSON.stringify(f)])
+    await page.reload()
+    await click('Pokračovat')
+    await page.getByText('Kolo 9 · 6 z 8',{exact:true}).waitFor()
+    assert.match(await page.locator('.countdown').innerText(),/:/)
+    await click('Pozastavit')
+    await click('Uložit a odejít')
+    const before=await raw(page)
+    release=build
+    assert.equal(await update(),'installed')
+    const stale=page
+    page=await ctx.newPage()
+    await page.goto(url+'aktualizace.html')
+    await page.waitForFunction(async()=>!(await navigator.serviceWorker.getRegistration()).waiting)
+    assert.equal(await raw(page),before)
+    await click('Pokračovat')
+    await page.getByText('Kód k trezoru',{exact:true}).waitFor()
+    assert.equal(await page.locator('.countdown').innerText(),'0 / 18')
+    const current=await kid()
+    assert.equal(current.xp,318)
+    assert.equal(current.fish,17)
+    assert.equal(current.current.counts.en,69)
+    assert.equal(current.current.stage,1)
+    assert.equal(await page.evaluate(k=>localStorage.getItem(k+'.before-update'),storageKey),before)
+    await ctx.setOffline(true)
+    await page.goto(url)
+    assert.equal(await page.locator('meta[name=akademie-build]').getAttribute('content'),build)
+    await click('Pokračovat')
+    await click('Začít trénink')
+    await page.locator('.choice').first().waitFor()
+    assert.equal((await kid()).current.task.ref.subject,'math')
+    assert.deepEqual(errors,[])
+    console.log('Timed round 9 question 6 reproduced, update with old tab open, math immediately, offline reopen, XP + fish intact')
+    await stale.close()
+  }else{
   await click('Změnit agenta')
   await page.locator('.chooseAgent').last().tap()
   await click('Spustit misi')
@@ -182,4 +231,5 @@ try {
   assert.deepEqual(await next.evaluate(()=>window.played.slice(-2).map(p=>p.split('/')[2])),['en','cs'])
   assert.deepEqual(errors,[])
   console.log('New release launched offline, exact task, voices and automatic recovery OK')
+  }
 } finally {await browser.close();server.close()}

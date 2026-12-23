@@ -65,7 +65,7 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
     await caches.delete(cacheName)
     throw error
   }
-  // No skipWaiting. Existing tabs must stay on the complete previous release.
+  // Ordinary background updates wait for all tabs to close.
 })()))
 
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
@@ -103,4 +103,13 @@ self.addEventListener('fetch',event=>{
   if(event.request.method!=='GET')return
   const entry=paths.get(event.request.url.split('?')[0])
   if(entry)event.respondWith(respond(event.request,entry))
+})
+
+// Only the explicit update entry can activate its own fully installed build.
+// No navigation or reload is forced on a running game.
+self.addEventListener('message',event=>{
+  if(event.data?.activateBuild!==build||!event.source?.url)return
+  const from=new URL(event.source.url)
+  if(from.origin===self.location.origin&&/^\/aktualizace(?:\.html)?$/.test(from.pathname))
+    event.waitUntil(self.skipWaiting())
 })

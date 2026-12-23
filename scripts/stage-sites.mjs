@@ -29,7 +29,7 @@ mkdirSync(join(dist,'server'),{recursive:true})
 // Worker instead of resolving the static index automatically.
 const worker=readFileSync('server/index.js','utf8')
 const fallback=[
-  '    const pages='+JSON.stringify({'/':html,'/index.html':html,'/loupez/':game,'/loupez/index.html':game}),
+  '    const pages='+JSON.stringify({'/':html,'/index.html':html,'/aktualizace':html,'/aktualizace.html':html,'/loupez/':game,'/loupez/index.html':game}),
   "    if(Object.hasOwn(pages,path))return new Response(pages[path],{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache'}})",
 ].join('\n')
 const out=worker.replace("    return new Response('Not found'",m=>fallback+'\n'+m)

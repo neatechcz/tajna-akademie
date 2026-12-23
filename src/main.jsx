@@ -146,6 +146,7 @@ function App(){
   const props={f,k,save,go,warning:progress.warn}
   return <IconContext.Provider value={{size:23,weight:'bold'}}>
     {cloud&&page==='home'&&<CloudNotice cloud={cloud} show={()=>go('settings')}/>}
+    {ready&&page==='home'&&<div className="warning" role="status">Nová verze je připravená. <a style={{color:'inherit',textDecoration:'underline'}} href="./aktualizace.html">Otevřít aktualizaci</a></div>}
     {progress.warn&&<div role="alert" className="warning">{progress.warn}</div>}
     {progress.restored&&page!=='training'&&<div className="warning" role="status">Postup se podařilo obnovit z automatické zálohy.</div>}
     {page==='training'?<Training {...props}/>:<>

@@ -1,4 +1,4 @@
-import {duration,subjects,subject} from './progress.js'
+import {duration,subjects,storedStage} from './progress.js'
 import {logLimit} from './answer-log.js'
 import {lessons} from './content.js'
 
@@ -47,7 +47,7 @@ function checkSession(c,grade){
   checkParts(c)
   if(c.fresh!=null)check(subjects.every(s=>integer(c.fresh[s])&&c.fresh[s]<=c.counts[s]))
   if(c.intro)return
-  const s=subject({current:c})
+  const s=c.parts[storedStage(c)].id
   const m=c.minigame
   if(s==='escape')check(position(m.player,35)&&integer(m.round)&&integer(m.turn))
   else if(m) {

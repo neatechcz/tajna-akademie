@@ -37,7 +37,7 @@ test('invalid saved profile or activity is rejected before restoration',()=>{
  }
 })
 
-test('resuming a timed save keeps earlier sections, open question and previous achievements',()=>{
+test('resuming a timed save keeps previous achievements and skips already completed sections',()=>{
  const f=family(),k=f.kids[0]
  start(k,4)
  const c=k.current
@@ -51,10 +51,30 @@ test('resuming a timed save keeps earlier sections, open question and previous a
  start(k,1)
  const restored=parseBackup(JSON.stringify(f)),kid=restored.kids[0]
  start(kid,4)
- assert.equal(kid.current.stage,1)
- assert.deepEqual(kid.current.parts.map(p=>p.goal),[6,22,15,3])
- assert.deepEqual(kid.current.task,c.task)
+ assert.equal(kid.current.stage,2)
+ assert.deepEqual(kid.current.parts.map(p=>p.goal),[6,21,15,3])
+ assert.equal(kid.current.task,null)
+ assert.equal(kid.current.intro,true)
  assert.equal(kid.xp,127)
  assert.equal(kid.done[2],1)
  assert.deepEqual(parseBackup(JSON.stringify(restored)),restored)
+})
+
+test('correct an inflated ninth round without skipping a real priority round or final feedback',()=>{
+ for(const [count,goal,solved,next] of [[69,70,false,1],[69,69,true,1],[25,32,false,0],[24,24,true,0],[23,24,false,0]]){
+   const f=family(),k=f.kids[0]
+   start(k,0)
+   const c=k.current
+   const ref={index:count-Number(solved),subject:'en',grade:1,seed:1,level:2,lesson:0}
+   c.parts[0].goal=goal
+   c.counts.en=c.total=count
+   c.intro=false
+   c.task={ref,q:question(ref),tried:[],assisted:false,solved}
+   const restored=parseBackup(JSON.stringify(f)),kid=restored.kids[0]
+   start(kid,0)
+   assert.equal(kid.current.stage,next)
+   assert.equal(kid.current.counts.en,count)
+   assert.deepEqual(kid.current.task,next?null:c.task)
+   assert.deepEqual(parseBackup(JSON.stringify(restored)),restored)
+ }
 })

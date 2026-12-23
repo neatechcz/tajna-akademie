@@ -21,11 +21,12 @@ function resumePoint(current,id){
 // The home screen and dialog must follow the same saved goals as Training.
 // A replay has its own cursor, independent of the last completed run.
 export function missionOverview(k,lesson){
-  const current=missionSession(k,lesson)
+  const saved=missionSession(k,lesson)
+  const current=saved&&{...saved,...itinerary(saved)}
   const wins=k.done[lesson]||0
   const result=!current&&wins?k.results?.[lesson]:null
   const next=plan({...k,current:null})
-  const parts=current?itinerary(current).parts:result?.parts??next
+  const parts=current?current.parts:result?.parts??next
   const active=current&&segment({current})
   const position=active?parts.findIndex(p=>p.id===active.id):result?parts.length:0
   const rows=parts.map(({id,goal},i)=>{

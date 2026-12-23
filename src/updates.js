@@ -2,11 +2,18 @@
 export function watchUpdates(build,ready) {
   if(!build || location.protocol==='file:' || !('serviceWorker' in navigator))return
   let registration,disposed=false,lastCheck=0
+  const direct=/^\/aktualizace(?:\.html)?$/.test(location.pathname)
   function notify(){
-    if(!disposed && registration?.waiting && registration.active)ready()
+    if(disposed||!registration?.waiting||!registration.active)return
+    if(direct)registration.waiting.postMessage({activateBuild:build})
+    else ready()
   }
   function installing(){
-    registration.installing?.addEventListener('statechange',notify)
+    const worker=registration.installing
+    worker?.addEventListener('statechange',()=>{
+      if(direct&&worker.state==='installed')worker.postMessage({activateBuild:build})
+      else notify()
+    })
   }
   function check(){
     if(!registration || document.hidden || Date.now()-lastCheck<60000)return

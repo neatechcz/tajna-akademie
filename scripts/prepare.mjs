@@ -19,3 +19,7 @@ for(const file of readdirSync('dist/sounds/cs')){
   if(file.endsWith('.mp3')&&!spoken.has('./sounds/cs/'+file))unlinkSync('dist/sounds/cs/'+file)
 }
 createWorker('dist')
+
+// Keep a network entry outside the offline worker's cached navigation paths.
+// Relative assets and storage use the same origin and scope as the home page.
+writeFileSync('dist/aktualizace.html',readFileSync(path))
