@@ -42,19 +42,9 @@ export function mathRecordings(){
 }
 
 export function assignment(q,subject){
-  if(subject==='en')return [q.prompt]
+  // The text in reading exercises belongs to the child, even on replay.
+  if(subject==='read'||subject==='en')return [q.prompt]
   const text=q.text?.trim()
-  if(subject==='read'){
-    if(!text||/[…_]|\p{Extended_Pictographic}/u.test(text))return [q.prompt]
-    if(q.skill==='Krátké věty'){
-      const lines=text.toLowerCase().split('. ').flatMap(line=>{
-        const [name,verb,object]=line.replace('.', '').split(' ')
-        return [name,verb+' '+object+'.']
-      })
-      return [...lines,q.prompt]
-    }
-    return [text===text.toUpperCase()?text.toLowerCase():text,q.prompt]
-  }
   if(q.skill==='Porovnávání čísel')return [q.prompt,...q.choices.flatMap(number)]
   if(!text)return [q.prompt]
   if(/^\d+\s*[+−×:-]/.test(text)){

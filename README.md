@@ -44,7 +44,7 @@ Záloha do souboru je dostupná přes **Nabídka hráče → Nastavení a záloh
 
 ## Hlasy
 
-[Ukázka angličtiny](docs/ukazka-anglictiny.mp3) obsahuje tři slovíčka, pokyn, otázku a dvojici. Hlasy v MP3 byly vygenerovány předem pomocí [Supertonic 3](https://huggingface.co/Supertone/supertonic-3). F4 čte anglicky, F1 česky. Během hraní není potřeba model, placené rozhraní ani mikrofon. [Ukázka českého zadání](docs/ukazka-zadani.mp3) obsahuje celou slovní úlohu a příklad na odčítání. Při zapnutém zvuku se matematika obou ročníků a čtení v první třídě přehrají automaticky. Reproduktor u otázky zopakuje celé zadání. U slovních úloh zazní nejprve všechny věty a pak otázka. U řad a rovnic zůstává neznámé číslo skryté. V angličtině zazní česká otázka i anglická nahrávka. Nápověda zůstává tichá. Pro delší texty čtení ve třetí třídě na vyžádání a pro případ nedostupné nahrávky může hra použít hlas prohlížeče.
+[Ukázka angličtiny](docs/ukazka-anglictiny.mp3) obsahuje tři slovíčka, pokyn, otázku a dvojici. Hlasy v MP3 byly vygenerovány předem pomocí [Supertonic 3](https://huggingface.co/Supertone/supertonic-3). F4 čte anglicky, F1 česky. Během hraní není potřeba model, placené rozhraní ani mikrofon. [Ukázka českého zadání](docs/ukazka-zadani.mp3) obsahuje celou slovní úlohu a příklad na odčítání. Při zapnutém zvuku slyší prvňák celé matematické zadání včetně příkladu, v angličtině českou otázku i anglickou nahrávku. Ve čtení slyší jen pokyn, který si může zopakovat. Slova a věty čtou děti samy. Třeťákovi se při úlohách automaticky přehrává jen anglický poslech. V matematice může zadání přehrát ručně, čtení je zcela bez předčítání. Nápovědy zůstávají tiché.
 
 ## Aktualizace a obnova
 

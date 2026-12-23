@@ -134,7 +134,7 @@ function App(){
     save();go('training')
     if(f.sound){
       const {task,intro}=k.current
-      if(!intro&&task&&!task.solved&&(k.grade===1||task.ref.subject==='math'))speakAssignment(task.q,task.ref.subject)
+      if(!intro&&task&&!task.solved&&k.grade===1)speakAssignment(task.q,task.ref.subject)
       else chime()
     }
   }

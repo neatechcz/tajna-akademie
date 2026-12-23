@@ -19,6 +19,42 @@ async function expectAudio(list){
   await p.waitForFunction(n=>window.played.length>=n,list.length)
   assert.deepEqual(await p.evaluate(()=>window.played),list)
 }
+async function reading(active,index){
+  const f=family(),k=f.kids[active]
+  f.active=active
+  start(k,0)
+  const c=k.current
+  c.elapsed=1244;c.intro=false;c.fresh={en:8,math:7,read:index}
+  c.counts={...c.fresh};c.total=15+index
+  c.task=freshTask(k)
+  assert.equal(c.task.ref.subject,'read')
+  const q=c.task.q
+  await p.evaluate(([key,raw])=>localStorage.setItem(key,raw),[storageKey,JSON.stringify(f)])
+  await p.reload({waitUntil:'domcontentloaded'})
+  await tap('Pokračovat')
+  await p.locator('.choice').first().waitFor()
+  assert.equal((await p.locator('.questionText').innerText()).trim(),q.text)
+  const spoken=active?[]:[cs[q.prompt].slice(1)]
+  if(!active){
+    await expectAudio(spoken)
+    await tap('Přečíst pokyn')
+    spoken.push(spoken[0])
+    await expectAudio(spoken)
+  }else assert.equal(await p.locator('h1 .inlineVoice').count(),0)
+  await p.waitForTimeout(2600)
+  await expectAudio(spoken)
+  await p.locator('.choice').nth(q.correct).tap()
+  await p.getByRole('button',{name:'Další'}).waitFor()
+  assert.equal(await p.getByLabel('Přečíst vysvětlení').count(),0)
+  await tap('Další')
+  if(!active){
+    const prompt=await p.evaluate(key=>JSON.parse(localStorage.getItem(key)).kids[0].current.task.q.prompt,storageKey)
+    spoken.push(cs[prompt].slice(1))
+  }
+  await p.waitForTimeout(1000)
+  await expectAudio(spoken)
+  await tap('Pozastavit')
+}
 async function load(index,text){
   const f=family(),k=f.kids[0]
   start(k,0)
@@ -49,6 +85,10 @@ try{
   await p.goto(process.env.URL||'http://127.0.0.1:4777/',{waitUntil:'domcontentloaded'})
   await p.waitForFunction(()=>!!navigator.serviceWorker.controller,null,{timeout:65000})
   await ctx.setOffline(true)
+  await reading(0,0)
+  await reading(0,3)
+  await reading(1,0)
+  console.log(engine.name(),'reading word, sentence, story: grade 1 prompt only, grade 3 silent, resume, replay and next OK')
   await load(8,'Na molu máš 5 mincí. Za mapu zaplatíš 2 mince.')
   await expectAudio(first)
   await tap('Přečíst celé zadání')

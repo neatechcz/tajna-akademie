@@ -34,3 +34,11 @@ test('all generated math and first grade reading prompts have recorded parts acr
       for(const line of lines)assert.ok(cs[line],JSON.stringify({line,q}))
     }
 })
+
+test('reading never narrates the word, passage or solution',()=>{
+  for(const grade of [1,3])for(let lesson=0;lesson<6;lesson++)
+    for(let level=1;level<=3;level++)for(let index=0;index<36;index++){
+      const q=question({grade,subject:'read',lesson,level,index,seed:index*333})
+      assert.deepEqual(assignment(q,'read'),[q.prompt])
+    }
+})

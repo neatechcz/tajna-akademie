@@ -20,12 +20,13 @@ const welcome={
 function Intro({k,f,save,begin}){
   const s=subject(k)
   const [title,instructions]=welcome[s]
-  const description=s==='en'?englishIntro[k.grade]:instructions
+  const independent=s==='read'&&k.grade!==1
+  const description=independent?'Přečti si zprávu a vyber odpověď.':s==='en'?englishIntro[k.grade]:instructions
   return <section className="gameBox intro">
     <div className="introTop">
       <div className="buddy"><Sprite id={s==='escape'?5:f.active}/></div>
       <div><h1>{title}</h1>
-        <p>{description} <button className="inlineVoice" aria-label="Přečíst pokyny" onClick={()=>{f.sound=true;save();speak(description)}}><SpeakerHigh/></button></p></div>
+        <p>{description} {!independent&&<button className="inlineVoice" aria-label="Přečíst pokyny" onClick={()=>{f.sound=true;save();speak(description)}}><SpeakerHigh/></button>}</p></div>
     </div>
     {s==='en'&&<WordList words={lessons[k.current.lesson].words} {...{k,f,save}}/>}
     <button className="primary" onClick={begin}><Play weight="fill"/>{s==='escape'?'Vyrazit':'Začít trénink'}</button>
@@ -35,6 +36,7 @@ function Task({f,k,save,next}){
   const c=k.current,task=c.task
   const {q,ref,solved,tried,assisted}=task
   const read=(text,lang)=>{f.sound=true;save();speak(text,lang)}
+  const reading=ref.subject==='read'
   const readAll=()=>{f.sound=true;save();speakAssignment(q,ref.subject)}
   const lang=ref.subject==='en'
   const {hint,example}=q
@@ -72,7 +74,7 @@ function Task({f,k,save,next}){
       </span></span>
       <span>{difficulty[ref.level]}</span>
     </div>
-    <h1>{q.prompt} <button className="inlineVoice" aria-label="Přečíst celé zadání" onClick={readAll}><SpeakerHigh/></button></h1>
+    <h1>{q.prompt} {(!reading||k.grade===1)&&<button className="inlineVoice" aria-label={reading?'Přečíst pokyn':'Přečíst celé zadání'} onClick={readAll}><SpeakerHigh/></button>}</h1>
     {q.text&&<div className={'questionText '+(short?'short':'')}>{q.skill==='Doplňování písmen'&&(solved||more)?q.text.replace('_',q.choices[q.correct]):q.text}
       {ref.subject==='math'&&!short&&<button className="inlineVoice" aria-label="Přečíst příklad" onClick={readAll}><SpeakerHigh/></button>}
     </div>}
@@ -89,7 +91,7 @@ function Task({f,k,save,next}){
         {lang&&assisted&&!solved?<VisualClue q={q} settings={ref} misses={tried.length}/>:
         solved||assisted?<div><strong>{solved?(assisted?'A je to! +2 XP':'Správně! +5 XP')+(c.total%5===0?' a 1 sardinka':''):more?'Řešení':'Nápověda'}</strong>
         <p>{feedback} {!solved&&!more&&example&&<b className="hintExample">{example}</b>}
-          {solved&&<button className="inlineVoice" aria-label="Přečíst vysvětlení" onClick={()=>read(q.explain)}><SpeakerHigh size={19}/></button>}
+          {solved&&!reading&&<button className="inlineVoice" aria-label="Přečíst vysvětlení" onClick={()=>read(q.explain)}><SpeakerHigh size={19}/></button>}
         </p>
       </div>:<button className="secondary" onClick={reveal}><Lightbulb/>Nápověda</button>}
       {solved&&<button className="primary" onClick={next}>Další <ArrowRight/></button>}
@@ -106,7 +108,9 @@ function beginStep(k,f){
   if(subject(k)==='escape'){c.minigame=escapeRound();return}
   c.task=freshTask(k)
   c.task.started=c.elapsed
-  if(f.sound&&(subject(k)!=='read'||k.grade===1))speakAssignment(c.task.q,subject(k))
+  if(!f.sound)return
+  if(k.grade===1)speakAssignment(c.task.q,subject(k))
+  else if(subject(k)==='en'&&c.task.q.audio)speak(c.task.q.audio,'en-US')
 }
 function nextTask(k,f){
   silence()
