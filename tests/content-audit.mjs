@@ -15,9 +15,11 @@ for(let mask=1;mask<8;mask++)for(const p of [null,...subjects])for(const k of fa
   if(p&&!k.enabled[p])continue
   k.priority=p
   const parts=plan(k)
-  assert.equal(parts.at(-1).seconds,180)
-  assert.equal(parts.reduce((j,v)=>j+v.seconds,0),1800)
-  assert.ok(parts.every(v=>v.seconds>0&&v.seconds%60===0))
+  assert.equal(parts.at(-1).goal,3)
+  for(const row of parts.slice(0,-1)){
+    const base={en:24,math:18,read:15}[row.id]
+    assert.equal(row.goal,base+(p===row.id?Math.ceil(base/3):0))
+  }
   assert.deepEqual(parts.slice(0,-1).map(v=>v.id),subjects.filter(s=>k.enabled[s]))
   stats.plans++
 }
@@ -121,7 +123,7 @@ const issuesImport={
   invalidAssignment:()=>{k.assigned=6},
   unusableMemory:()=>{c.minigame={words:lessons[0].words.slice(0,4),order:[0,0,0,0],solved:[],selected:null,miss:null}},
   invalidReview:()=>{k.pending=[{subject:'en',word:'fish',after:0,due:0,ref:{index:0,level:2,lesson:1}}]},
-  completedIntro:()=>{c.elapsed=1800},
+  invalidStage:()=>{c.stage=c.parts.length},
   emptyPrompt:()=>{c.task.q.prompt='';c.task.q.hint=''},
   missingRightIndex:()=>{c.task.q.correct=10},
   brokenRightAnswer:()=>{c.task.tried=[c.task.q.correct]},

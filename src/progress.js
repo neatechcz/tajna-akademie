@@ -15,17 +15,24 @@ function profile(name, grade) {
 export function family(){
   return {version:1, active:0, sound:true, decor:[], kids:[profile('Červená čepice',1),profile('Tyrkysová šála',3)]}
 }
+const goals={en:24,math:18,read:15,escape:3}
 export function plan(kid){
-  if(kid.current) return kid.current.parts
-  const active=subjects.filter(s=>kid.enabled[s])
-  const weights=active.map(s=>({en:12,math:8,read:7})[s]*(kid.priority===s?2:1))
-  const total=weights.reduce((a,b)=>a+b,0)
-  let rest=27
-  return [...active.map((id,i)=>{
-    const minutes=i===active.length-1 ? rest : Math.round(27*weights[i]/total)
-    rest-=minutes
-    return {id,seconds:minutes*60}
-  }),{id:'escape',seconds:180}]
+  if(kid.current)return itinerary(kid.current).parts
+  return [...subjects.filter(id=>kid.enabled[id]),'escape'].map(id=>({
+    id,goal:goals[id]+(kid.priority===id?Math.ceil(goals[id]/3):0)
+  }))
+}
+// Read old timed saves without changing them until the player resumes.
+export function itinerary(c){
+  if(c.stage!=null)return c
+  let time=c.elapsed,stage=0
+  while(stage<c.parts.length-1&&time>=c.parts[stage].seconds)time-=c.parts[stage++].seconds
+  const parts=c.parts.map(({id},i)=>{
+    const count=id==='escape'?c.minigame?.round??0:c.counts[id]
+    const pending=i===stage&&(id==='escape'||c.task&&!c.task.solved)
+    return {id,goal:i<stage?Math.max(1,count):Math.max(goals[id],count+Number(!!pending))}
+  })
+  return {stage,parts}
 }
 export function recommend(kid,count){
   const ids=Array.from({length:count},(_,i)=>i)
@@ -35,23 +42,31 @@ export function missionSession(kid,lesson){
   return kid.current?.lesson===lesson?kid.current:kid.saved[lesson]
 }
 export function start(kid,lesson){
-  if(kid.current?.lesson===lesson)return
+  if(kid.current?.lesson===lesson){Object.assign(kid.current,itinerary(kid.current));return}
   if(kid.current) kid.saved[kid.current.lesson]=kid.current
   kid.current=null
   kid.current=kid.saved[lesson] || {
-    lesson,parts:plan(kid),elapsed:0,seed:Math.floor(Math.random()*1e8),
+    lesson,stage:0,parts:plan(kid),elapsed:0,seed:Math.floor(Math.random()*1e8),
     task:null,counts:{en:0,math:0,read:0}, total:0,right:0,fish:0,
     intro:true, minigame:null
   }
+  Object.assign(kid.current,itinerary(kid.current))
   delete kid.saved[lesson]
 }
 export function segment(kid) {
-  let remain=kid.current.elapsed
-  for (const p of kid.current.parts){
-    if(remain<p.seconds) return {...p,left:p.seconds-remain}
-    remain-=p.seconds
-  }
-  return {id:'done',left:0}
+  const c=kid.current,{stage,parts}=itinerary(c)
+  const p=parts[stage]
+  const count=p.id==='escape'?c.minigame?.round??0:c.counts[p.id]
+  return {...p,count,left:Math.max(0,p.goal-count)}
+}
+export function advance(k){
+  const c=k.current
+  const part=segment(k)
+  if(part.left||part.id==='escape'||c.task&&!c.task.solved||c.minigame&&c.minigame.solved.length<4)return false
+  c.stage++
+  c.intro=true
+  c.task=c.minigame=null
+  return true
 }
 export const subject=k=>segment(k).id
 export const level=(k,s)=>k.manual[s]||k.auto[s]
@@ -77,26 +92,11 @@ export function week(k,now=Date.now()){
   for(const d of k.history) if(d.day>=cutoff) for(const key in sum) sum[key]+=d[key]
   return sum
 }
-// Preserve the current question at the boundary, including through a reload.
-// At 00:01 the last second is released by any solved task, even with help.
-export function needsAnswer(k){
-  if(!k.current)return false
-  const part=segment(k)
-  return part.left===1&&subjects.includes(part.id)&&k.current.counts[part.id]===0
-}
+// Active time is only a statistic, never a condition for advancement.
 export function tick(k){
-  if(!k.current || k.current.elapsed>=duration || needsAnswer(k))return
-  const before=subject(k)
+  if(!k.current)return
   k.current.elapsed++
   daily(k).seconds++
-  // Keep the last escape score until finish() collects it on this same tick.
-  if(k.current.elapsed<duration && subject(k)!==before){
-    const t=k.current.task
-    if(t&&!t.solved&&(t.tried.length||t.hintUsed))logAnswer(k,t,{unfinished:true})
-    k.current.task=null
-    k.current.intro=true
-    k.current.minigame=null
-  }
 }
 export function grant(k,amount=1){
   k.earned=(k.earned??k.fish)+amount
@@ -149,7 +149,7 @@ export function review(k,now=Date.now(),eligible=()=>true){
 }
 export function finish(k){
   const c=k.current
-  if(!c||c.elapsed<duration||!c.total)return false
+  if(!c||!c.total||subject(k)!=='escape'||segment(k).left)return false
   k.done[c.lesson]=(k.done[c.lesson]||0)+1
   k.results??={}
   k.results[c.lesson]={at:Date.now(),parts:c.parts,counts:c.counts,returns:c.minigame?.round??0}

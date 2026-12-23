@@ -15,6 +15,7 @@ function active(){
 const restore=f=>parseBackup(JSON.stringify(f))
 function answer(k,subject,index,{hint=false,miss=0,repeat=false,now=Date.now(),lesson=0}={}){
   const c=k.current
+  c.stage=c.parts.findIndex(p=>p.id===subject)
   c.elapsed={en:49,math:780,read:1260}[subject]
   const ref={subject,index,grade:k.grade,seed:8593,level:2,lesson}
   const q=question(ref)
@@ -59,18 +60,18 @@ test('repeated difficulties outrank a single hesitation and clear after three in
   report()
   assert.deepEqual(restore(f),before)
 })
-test('an unfinished interaction at the end of a block is separate from completed and scored work',()=>{
+test('an unfinished interaction after the former deadline is separate from completed and scored work',()=>{
   const {k,c,f}=active()
   answer(k,'math',0)
   c.elapsed=1199
   c.task={...c.task,tried:[],assisted:true,solved:false,hintUsed:true}
   tick(k)
   assert.equal(c.total,1)
-  assert.equal(restore(f).kids[0].answers[0].unfinished,true)
+  assert.equal(restore(f).kids[0].current.task.solved,false)
   assert.equal(learningReport(k).entries.length,1)
   assert.equal(learningReport(k).targets.length,0)
   tick(k)
-  assert.equal(k.answers.length,2)
+  assert.equal(k.answers.length,1)
 })
 test('English review preserves source and actual word, and assistance is separate from a miss',()=>{
   const {f,k}=active()

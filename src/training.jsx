@@ -1,10 +1,10 @@
 import React,{useState,useEffect,useRef} from 'react'
 import {Pause,Play,ArrowRight,SpeakerHigh,Lightbulb,Check,House,Star,FloppyDisk} from '@phosphor-icons/react'
-import {lessons,englishIntro,finishPrompt} from './content'
+import {lessons,englishIntro} from './content'
 import {VisualClue} from './visual-clue'
 import {freshTask,roundComplete,roundLabel,pairs} from './tasks'
-import {duration,tick,needsAnswer,subject,segment,difficulty,names,record,finish} from './progress'
-import {clock,Sound,Pop,Sprite,Fish,steps} from './ui'
+import {advance,tick,subject,segment,difficulty,names,record,finish} from './progress'
+import {Sound,Pop,Sprite,Fish,steps} from './ui'
 import {WordList} from './family'
 import {escapeRound} from './escape'
 import {Memory,Escape} from './games'
@@ -15,7 +15,7 @@ const welcome={
  en:['Zpráva z vysílačky'],
  math:['Kód k trezoru','Spočítej zásoby a vyřeš číselné zámky. Když se zasekneš, použij žárovku.'],
  read:['Tajná zpráva','Přečti si zprávu a vyber odpověď. S pokyny ti pomůže reproduktor.'],
- escape:['Útěk do iglú','Šipkami dojdi pro rybku a vrať se domů. Tuleň se pohybuje nahoru a dolů. Zkus to co nejvíckrát!']
+ escape:['Útěk do iglú','Šipkami dojdi pro rybku a vrať se domů. Tuleň se pohybuje nahoru a dolů. Dones tři rybky.']
 }
 function Intro({k,f,save,begin}){
   const s=subject(k)
@@ -115,8 +115,7 @@ function beginStep(k,f){
 function nextTask(k,f){
   silence()
   const c=k.current
-  if(segment(k).left===1&&c.task?.solved){
-    tick(k)
+  if(advance(k)){
     window.scrollTo(0,0)
   }else if(subject(k)==='en'&&!c.minigame&&roundComplete(c)){
     c.task=null
@@ -132,7 +131,6 @@ export function Training({f,k,save,go,warning}){
   const [summary,setSummary]=useState(null)
   const c=k.current
   const id=c?subject(k):'done'
-  const waiting=needsAnswer(k)
   const active=useRef(Date.now())
   const stop=()=>{silence();pause(true)}
   useEffect(()=>{
@@ -150,36 +148,20 @@ export function Training({f,k,save,go,warning}){
     }
   },[])
   useEffect(()=>{
-    if(!c||paused||c.intro||waiting)return
+    if(!c||paused||c.intro)return
     active.current=Date.now()
     const timer=setInterval(()=>{
       if(document.hidden||Date.now()-active.current>75000){stop();return}
       tick(k)
-      if(c.elapsed===duration){
-        silence()
-        const completed=finish(k)
-        // Old releases could already have advanced an empty session into escape.
-        if(!completed)k.current=null
-        setSummary(c)
-        if(completed&&f.sound)chime('win')
-      }else if(needsAnswer(k)){
-        if(f.sound)speak(finishPrompt)
-      }else if(c.intro){
-        silence()
-        if(f.sound)chime('win')
-        window.scrollTo(0,0)
-      }
-      save(f,c.intro||c.elapsed===duration?0:15000)
+      save(f,15000)
     },1000)
     return ()=>clearInterval(timer)
-  },[paused,!!c?.intro,id,waiting])
+  },[paused,!!c?.intro,id])
   if(summary)return <main className="wrap training">
     <div className="gameBox victory">
-      <h1>{summary.total?'Mise splněna!':'Čas vypršel'}</h1>
-      <h2>{lessons[summary.lesson].title}</h2>
-      <p>Za 30 minut máš za sebou {summary.total} úkolů, z toho {summary.right} bez pomoci.</p>
-      {summary.total?<h2><Star weight="fill"/> +50 XP za misi <Fish/> {summary.fish} celkem</h2>:
-        <p>Bez vyřešeného úkolu se mise nepočítá. Na mapě ji můžeš zkusit znovu.</p>}
+      <h1>Mise splněna!</h1>
+      <p>Vyřešeno {summary.total} úkolů, z toho {summary.right} bez pomoci.</p>
+      <h2><Star weight="fill"/> +50 XP za misi <Fish/> {summary.fish} celkem</h2>
       <div className="actions"><button className="primary" onClick={()=>go('base')}><House/>Do iglú</button>
         <button className="secondary" onClick={()=>go('home')}>Mapa misí</button></div>
     </div>
@@ -188,28 +170,27 @@ export function Training({f,k,save,go,warning}){
   return <main className="wrap training">
     <div className="row gameHeader">
       <div><small>{lessons[c.lesson].title} · {k.grade}. třída</small><h2>{names[id]}</h2></div>
-      <div className="topActions"><span className="countdown">{clock(duration-c.elapsed)}</span>
+      <div className="topActions"><span className="countdown">{part.count} / {part.goal}</span>
         <Sound {...{f,save}}/><button className="circle" aria-label="Pozastavit" onClick={stop}><Pause weight="fill"/></button></div>
     </div>
     <div className="timeline">
-      {c.parts.map(({id:s,seconds},i)=>{
+      {c.parts.map(({id:s,goal},i)=>{
         const Icon=steps[s],done=i<c.parts.findIndex(p=>p.id===id)
         return <div key={s} className={s===id?'now':done?'past':''}>
-          {done?<Check size={19}/>:<Icon size={19}/>}<span>{names[s]}</span>{s===id?clock(part.left):seconds/60+' min'}
-          <i style={{width:(done?100:s===id?100-part.left*100/seconds:0)+'%'}}/>
+          {done?<Check size={19}/>:<Icon size={19}/>}<span>{names[s]}</span>{done?'':s===id?part.count+' / '+goal:goal}
+          <i style={{width:(done?100:s===id?100-part.left*100/goal:0)+'%'}}/>
         </div>
       })}
     </div>
-    {waiting&&!c.intro&&<div className="lastTask" role="status">{finishPrompt}
-      <button className="inlineVoice" aria-label="Přečíst upozornění" onClick={()=>{f.sound=true;save();speak(finishPrompt)}}><SpeakerHigh/></button>
-    </div>}
     {c.intro?<Intro {...{k,f,save}} begin={()=>{beginStep(k,f);save()}}/>:
-      id==='escape'?<Escape {...{k,f,save,paused}}/>:
+      id==='escape'?<Escape {...{k,f,save,paused}} complete={()=>{
+        if(finish(k)){setSummary(c);save(f,0)}
+      }}/>:
       c.minigame?<Memory {...{k,f,save}} next={()=>{nextTask(k,f);save()}}/>:
       <Task key={id+c.total+String(c.task.solved)} {...{k,f,save}} next={()=>{nextTask(k,f);save()}}/>}
     <div className="gameFooter"><span><Star weight="fill"/> {k.xp} XP</span><span><Fish/> {k.fish}</span></div>
     {paused&&<Pop title="Pauza" close={()=>pause(false)}>
-      <p>{warning||'Čas stojí. Tvoje místo v misi je uložené.'}</p>
+      <p>{warning||'Tvoje místo v misi je uložené.'}</p>
       <button className="primary" onClick={()=>pause(false)}><Play weight="fill"/>Pokračovat</button>
       <button className="secondary" onClick={()=>go('home')}><FloppyDisk/>Uložit a odejít</button>
     </Pop>}

@@ -15,22 +15,22 @@ function active(grade=1,s='en',lesson=0,seed=123){
   c.task=freshTask(k)
   return {f,k,c}
 }
-test('an empty subject cannot time out, a single assisted answer releases the clock',()=>{
+test('an empty subject cannot time out, an assisted answer counts once',()=>{
   for(const s of ['en','math','read']){
     const {c,k,f}=active(1,s)
     for(let i=0;i<1800;i++)tick(k)
     assert.equal(subject(k),s)
-    assert.equal(c.elapsed,1619)
-    assert.equal(k.history[0].seconds,1619)
+    assert.equal(c.elapsed,1800)
+    assert.equal(k.history[0].seconds,1800)
     assert.equal(finish(k),false)
     assert.equal(k.xp+k.fish,0)
     assert.deepEqual(parseBackup(JSON.stringify(f)),f)
     record(k,c.task.q,false,c.task.ref)
     tick(k)
-    assert.equal(subject(k),'escape')
-    for(let i=0;i<180;i++)tick(k)
-    assert.equal(finish(k),true)
-    assert.equal(k.xp,52)
+    assert.equal(subject(k),s)
+    assert.equal(finish(k),false)
+    assert.equal(c.counts[s],1)
+    assert.equal(k.xp,2)
   }
 })
 test('legacy empty run cannot grant points or a completed mission',()=>{

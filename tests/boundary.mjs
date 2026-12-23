@@ -91,45 +91,27 @@ try{
  ghost.sound=false
  await load(ghost)
  await tap('Spustit misi')
- let end=0,solved=0
- for(const minutes of [12,8,7]){
-  await tap('Začít trénink')
-  for(let m=0;m<minutes;m++){
-    await page.locator('.gameHeader h2').tap()
-    await jump(60)
-  }
-  end+=minutes*60
-  await page.locator('.lastTask').waitFor()
-  assert.equal((await c()).elapsed,end-1)
-  assert.equal((await k()).xp,solved*2)
-  assert.equal((await k()).fish,0)
-  assert.equal((await c()).total,solved)
-  assert.equal((await k()).done[0],undefined)
-  await page.waitForFunction(()=>!window.tick)
-  const question=(await c()).task.q
-  if(!solved){
-    await page.reload({waitUntil:'domcontentloaded'})
-    await tap('Pokračovat')
-    await page.locator('.lastTask').waitFor()
-    assert.deepEqual((await c()).task.q,question)
-    await page.screenshot({path:'test-results/last-task-'+engine.name()+'.png',fullPage:true})
-  }
-  await tap('Nápověda')
-  await page.locator('.choice').nth(question.correct).tap()
-  await tap('Další')
-  assert.equal((await c()).elapsed,end)
-  assert.equal((await c()).total,++solved)
- }
- await tap('Vyrazit')
- for(let m=0;m<3;m++){
+ await tap('Začít trénink')
+ const original=(await c()).task
+ for(let m=0;m<31;m++){
    await page.locator('.gameHeader h2').tap()
    await jump(60)
  }
- await page.locator('.victory').waitFor()
+ assert.equal((await c()).elapsed,1860)
+ assert.deepEqual((await c()).task,original)
+ await page.reload({waitUntil:'domcontentloaded'})
+ await tap('Pokračovat')
+ await page.locator('.choice').first().waitFor()
+ assert.deepEqual((await c()).task,original)
+ await tap('Nápověda')
+ await page.locator('.choice').nth(original.q.correct).tap()
+ await tap('Další')
+ assert.equal((await c()).counts.en,1)
+ await tap('Pozastavit')
+ await tap('Uložit a odejít')
  const gk=await k()
- assert.deepEqual([gk.xp,gk.fish,gk.done[0],gk.history[0].seconds,gk.history[0].total],[56,10,1,1800,3])
- console.log('Each empty subject held safely, assisted answers continued, 1800 seconds, correct awards')
- await tap('Mapa misí')
+ assert.deepEqual([gk.xp,gk.fish,gk.done[0],gk.history[0].seconds,gk.history[0].total],[2,0,undefined,1860,1])
+ console.log('No advancement after 31 minutes, exact restore and assisted credit')
  await settings(page)
  const f=family(),kid=f.kids[0]
  start(kid,0)

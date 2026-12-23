@@ -25,12 +25,12 @@ export function freshTask(k){
 }
 
 export function roundComplete(c){
-  const n=c.fresh?.en
-  return !!n&&!c.task?.repeat&&n%lessons[c.lesson].words.length===0
+  const n=c.counts.en
+  return !!n&&n%lessons[c.lesson].words.length===0
 }
 
 export function roundLabel(c){
-  const index=c.task.ref.index
+  const index=Math.max(0,c.counts.en-Number(!!c.task.solved))
   const n=lessons[c.lesson].words.length
   return 'Kolo '+(1+Math.floor(index/n))+' · '+(1+index%n)+' z '+n
 }
@@ -38,10 +38,13 @@ export function roundLabel(c){
 export function pairs(k){
   const c=k.current
   const n=lessons[c.lesson].words.length
-  const round=Math.max(0,Math.floor(((c.fresh?.en??c.counts.en)-1)/n))
-  // Skip the last two targets. Mix both the radios and the picture positions.
-  const next=englishDeck(c.lesson,c.seed,round+1)[0]
-  const pool=englishDeck(c.lesson,c.seed,round).slice(0,Math.max(5,n-2)).filter(w=>w!==next)
+  // Reviews use a slot without consuming a word from the lesson deck.
+  const cursor=c.fresh?.en??c.counts.en
+  const nearby=new Set()
+  for(let i=Math.max(0,cursor-2);i<=cursor;i++){
+    nearby.add(englishDeck(c.lesson,c.seed,Math.floor(i/n))[i%n].en)
+  }
+  const pool=lessons[c.lesson].words.filter(w=>!nearby.has(w.en))
   const shuffle=items=>{
     for(let i=items.length-1;i>0;i--){
       const j=Math.floor(Math.random()*(i+1))

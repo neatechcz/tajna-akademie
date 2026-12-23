@@ -78,27 +78,39 @@ try{
    await page.locator('.pairs button').nth(4+(await c()).minigame.order.indexOf(i)).click()
  }
  await page.locator('.gameBox .primary').click()
- await advance(715)
+ await advance(1810)
+ assert.equal((await c()).task.ref.subject,'en')
+ const solve=async n=>{
+   for(let i=0;i<n;i++){await answer();await click('Další')}
+ }
+ await solve(8)
+ for(let i=0;i<4;i++){
+   await click('Vysílačka '+(i+1))
+   await page.locator('.pairs button').nth(4+(await c()).minigame.order.indexOf(i)).click()
+ }
+ await page.locator('.gameBox .primary').click()
+ await solve(8)
  await click('Začít trénink')
  assert.equal((await c()).task.ref.subject,'math')
  await silentHint()
  await answer()
  await click('Další')
- await advance(480)
+ await solve(17)
  await click('Začít trénink')
  assert.equal((await c()).task.ref.subject,'read')
  await snap('cteni')
  await silentHint()
  await answer()
- await advance(420)
+ await click('Další')
+ await solve(14)
  await click('Vyrazit')
  await snap('unik')
- await click('Nahoru')
- assert.equal((await c()).minigame.player,21)
- await advance(180)
+ for(const dir of '33333300002222111111002233000303331112122211000033332330211011112222'){
+   await page.locator('.controls button').nth(Number(dir)).click()
+ }
  await page.getByText('Mise splněna!').waitFor()
  await snap('odmena')
- assert.equal((await kid()).history[0].seconds,1800)
+ assert.equal((await kid()).history[0].seconds,1815)
  assert.equal((await kid()).done[0],1)
  assert.equal((await kid()).current,null)
  await click('Do iglú')
@@ -117,5 +129,5 @@ try{
  await click('Začít trénink')
  assert.equal((await c()).task.ref.level,3)
  assert.deepEqual(errors,[])
- console.log('1800 simulated seconds, 3 subjects, English audio, help, memory, adaptive progression, escape, summary, reward, upgrades, parent assignment OK')
+ console.log('no deadline after 1815 simulated seconds, 3 subjects, English audio, help, memory, adaptive progression, escape, summary, reward, upgrades, parent assignment OK')
 }finally{console.log(errors);await browser.close()}

@@ -27,15 +27,22 @@ function checkMemory(m){
 
 function checkParts(c){
   check(Array.isArray(c.parts)&&c.parts.length>=2)
-  check(c.parts.at(-1).id==='escape'&&c.parts.at(-1).seconds===180)
+  check(c.parts.at(-1).id==='escape')
   check(unique(c.parts.map(p=>p.id)))
-  check(c.parts.slice(0,-1).every(p=>subjects.includes(p.id)&&integer(p.seconds)&&p.seconds>0))
-  check(c.parts.reduce((n,p)=>n+p.seconds,0)===duration)
+  check(c.parts.slice(0,-1).every(p=>subjects.includes(p.id)))
+  if(c.parts[0].goal!=null){
+    check(c.parts.every(p=>integer(p.goal)&&p.goal>0))
+    if(c.lesson!=null)check(position(c.stage,c.parts.length))
+  }else{
+    check(c.stage==null&&c.parts.at(-1).seconds===180)
+    check(c.parts.every(p=>integer(p.seconds)&&p.seconds>0)&&c.parts.reduce((n,p)=>n+p.seconds,0)===duration)
+    if(c.lesson!=null)check(c.elapsed<duration)
+  }
   check(subjects.every(s=>integer(c.counts[s])))
 }
 
 function checkSession(c,grade){
-  check(lesson(c.lesson)&&integer(c.elapsed)&&c.elapsed<duration&&integer(c.seed))
+  check(lesson(c.lesson)&&integer(c.elapsed)&&integer(c.seed))
   check(typeof c.intro==='boolean'&&[c.total,c.right,c.fish].every(integer))
   checkParts(c)
   if(c.fresh!=null)check(subjects.every(s=>integer(c.fresh[s])&&c.fresh[s]<=c.counts[s]))
@@ -60,7 +67,7 @@ function checkTask(task,s,grade){
   check(q.text==null||text(q.text))
   check(q.example==null||text(q.example))
   if(s==='en')check(text(q.audio)&&word(ref.lesson,q.word))
-  if(task.started!=null)check(integer(task.started)&&task.started<duration)
+  if(task.started!=null)check(integer(task.started))
   if(task.hintUsed!=null)check(typeof task.hintUsed==='boolean')
 }
 
@@ -77,7 +84,7 @@ function checkLearning(k){
       check([a.text,a.audio,a.word].every(v=>v==null||text(v)))
       check(a.from==null||lesson(a.from))
       if(a.subject==='en')check(word(a.from??a.lesson,a.word))
-      if(a.seconds!=null)check(integer(a.seconds)&&a.seconds<=duration)
+      if(a.seconds!=null)check(integer(a.seconds))
     }
   }
 }

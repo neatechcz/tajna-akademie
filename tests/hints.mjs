@@ -147,7 +147,7 @@ try{
     f.active=1
     start(kid,0)
     const c=kid.current
-    Object.assign(c,{elapsed,seed:911,total:12,counts:{en:8,math:4,read:0},intro:false})
+    Object.assign(c,{stage:subject==='math'?1:2,elapsed,seed:911,total:12,counts:{en:8,math:4,read:0},intro:false})
     c.task=freshTask(kid)
     assert.equal(c.task.ref.subject,subject)
     const {q}=c.task

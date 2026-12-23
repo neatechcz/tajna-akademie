@@ -24,7 +24,7 @@ async function reading(active,index){
   f.active=active
   start(k,0)
   const c=k.current
-  c.elapsed=1244;c.intro=false;c.fresh={en:8,math:7,read:index}
+  c.stage=2;c.elapsed=1244;c.intro=false;c.fresh={en:8,math:7,read:index}
   c.counts={...c.fresh};c.total=15+index
   c.task=freshTask(k)
   assert.equal(c.task.ref.subject,'read')
@@ -59,7 +59,7 @@ async function load(index,text){
   const f=family(),k=f.kids[0]
   start(k,0)
   const c=k.current
-  c.elapsed=790;c.intro=false;c.fresh={en:8,math:index,read:0}
+  c.stage=1;c.elapsed=790;c.intro=false;c.fresh={en:8,math:index,read:0}
   c.counts={...c.fresh};c.total=8+index
   for(c.seed=0;c.seed<200000;c.seed++){
     c.task=freshTask(k)

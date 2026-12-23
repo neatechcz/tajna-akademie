@@ -40,12 +40,12 @@ export function Memory({k,f,save,next}){
 }
 
 const moves=[['Nahoru',CaretUp],['Vlevo',CaretLeft],['Dolů',CaretDown],['Vpravo',CaretRight]]
-export function Escape({f,k,save,paused}){
+export function Escape({f,k,save,paused,complete}){
   const g=k.current.minigame
   const seal=patrol[g.turn%patrol.length]
   const blocks=walls[g.round%walls.length]
   function move(i){
-    if(paused)return
+    if(paused||!k.current||g!==k.current.minigame)return
     const next=step(g,i)
     if(next===g)return
     if(next.round>g.round){
@@ -54,7 +54,8 @@ export function Escape({f,k,save,paused}){
     }else if(f.sound&&next.alert)chime('try')
     else if(f.sound&&next.loot&&!g.loot)chime()
     k.current.minigame=next
-    save()
+    if(next.round>=k.current.parts.at(-1).goal)complete()
+    else save()
   }
   useEffect(()=>{
     const key=e=>{

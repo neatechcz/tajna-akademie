@@ -25,7 +25,7 @@ test('both profiles can transfer in-progress tasks, memory, older lessons and es
  verify()
  start(k,1)
  const d=k.current
- d.elapsed=1722
+ d.stage=3;d.elapsed=3822
  d.intro=false
  d.minigame=escapeRound()
  verify()
@@ -35,4 +35,26 @@ test('invalid saved profile or activity is rejected before restoration',()=>{
    if(bad.active===0)bad.kids[0].current={lesson:8}
    assert.throws(()=>parseBackup(JSON.stringify(bad)))
  }
+})
+
+test('resuming a timed save keeps earlier sections, open question and previous achievements',()=>{
+ const f=family(),k=f.kids[0]
+ start(k,4)
+ const c=k.current
+ delete c.stage
+ c.parts=['en','math','read','escape'].map((id,i)=>({id,seconds:[720,480,420,180][i]}))
+ c.elapsed=1020;c.total=27;c.counts={en:6,math:21,read:0}
+ const ref={index:21,subject:'math',grade:1,seed:1,level:2,lesson:4}
+ c.task={ref,q:question(ref),tried:[],assisted:false,solved:false}
+ c.intro=false
+ k.done[2]=1;k.xp=127
+ start(k,1)
+ const restored=parseBackup(JSON.stringify(f)),kid=restored.kids[0]
+ start(kid,4)
+ assert.equal(kid.current.stage,1)
+ assert.deepEqual(kid.current.parts.map(p=>p.goal),[6,22,15,3])
+ assert.deepEqual(kid.current.task,c.task)
+ assert.equal(kid.xp,127)
+ assert.equal(kid.done[2],1)
+ assert.deepEqual(parseBackup(JSON.stringify(restored)),restored)
 })

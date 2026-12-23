@@ -94,7 +94,7 @@ export function Settings({f,save,before,ready,pickPlayer,cloud}){
         <label>Jméno agenta<input key={which} maxLength={20} defaultValue={kid.name} onBlur={e=>{kid.name=e.target.value.trim()||kid.name;e.target.value=kid.name;save()}}/></label>
         <label>Zadat další misi<select value={kid.assigned??''} onChange={e=>{kid.assigned=e.target.value===''?null:Number(e.target.value);save()}}>
           <option value="">Automaticky</option>{lessons.map(({title},i)=><option key={title} value={i}>{title}</option>)}</select></label>
-        <label>Více času na<select value={kid.priority??''} onChange={e=>{kid.priority=e.target.value||null;save()}}>
+        <label>Více úkolů z<select value={kid.priority??''} onChange={e=>{kid.priority=e.target.value||null;save()}}>
           <option value="">Běžný plán</option>{subjects.filter(s=>kid.enabled[s]).map(s=><option key={s} value={s}>{names[s]}</option>)}</select></label>
       </div>
       {subjects.map(s=>{

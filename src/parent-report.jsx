@@ -25,16 +25,16 @@ function Location({k,lesson,full=false}){
     <span className="locationArt"><Landscape i={lesson}/></span>
     <div>
       <div className="locationHeading"><b>{title}</b>
-        {session?<small><Clock size={15}/> Zbývá {clock(v.remaining)}</small>:wins?<small>Splněno {wins}×</small>:<small>Nezahájeno</small>}
+        {session?<small><Target size={15}/> {active.count} / {active.goal}</small>:wins?<small>Splněno {wins}×</small>:<small>Nezahájeno</small>}
       </div>
       {session?<><div className="locationTask">{names[active.id]} · {v.resume}</div>
-        <div className="locationTrack" aria-label="Čas v jednotlivých částech">{rows.map(r=>
-          <span key={r.id} style={{flex:r.seconds}} title={names[r.id]+' · '+clock(r.seconds-r.left)+' z '+clock(r.seconds)}>
-            <i style={{width:100*(r.seconds-r.left)/r.seconds+'%'}}/>
+        <div className="locationTrack" aria-label="Postup v jednotlivých částech">{rows.map(r=>
+          <span key={r.id} style={{flex:r.goal}} title={names[r.id]+' · '+(r.goal-r.left)+' z '+r.goal}>
+            <i style={{width:100*(r.goal-r.left)/r.goal+'%'}}/>
           </span>)}</div>
         <small>Část {fraction(position+1,rows.length)} · {v.total?fraction(session.right,v.total)+' samostatně':'zatím bez úkolů'}</small>
       </>:v.hasResult?<small>Poslední průchod · {taskCount(v.total)}</small>:v.legacy?<small>Bez podrobného záznamu</small>:
-        <small>{k.assigned===lesson?'Zadaná mise':full?'30 minut':'Tady může začít'}</small>}
+        <small>{k.assigned===lesson?'Zadaná mise':full?taskCount(v.planned):'Tady může začít'}</small>}
       {full&&session&&!!wins&&<small>Už splněno {wins}×</small>}
     </div>
     {full&&(session||v.hasResult)&&<div className="locationParts">

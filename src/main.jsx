@@ -4,7 +4,7 @@ import {MapTrifold,House,Notebook,ShieldCheck,CaretDown,CheckCircle,Play,FlagPen
 import '@fontsource-variable/nunito'
 import './style.css'
 import {lessons} from './content'
-import {recommend,difficulty,level,start,missionSession,segment,names,duration} from './progress'
+import {recommend,difficulty,level,start,missionSession,segment,names} from './progress'
 import {Resources,Sound,Avatar,Landscape,Pop,pad} from './ui'
 import {speak,silence,chime,speakAssignment} from './sound'
 import {Base,NotebookPage,Settings} from './family'
@@ -67,7 +67,7 @@ function Missions({f,k,index,select,play,save}){
             {showStatus&&<small className={'mapStatus '+(progress?'now':k.done[i]?'done':'')}>
               {progress?<><Play size={12} weight="fill"/>{names[segment({current:progress}).id]}</>:k.done[i]?'Splněno':'Nová mise'}
             </small>}
-            {progress&&<span className="miniProgress"><i style={{width:progress.elapsed*100/duration+'%'}}/></span>}
+            {progress&&<span className="miniProgress"><i style={{width:100*missionOverview(k,i).fraction+'%'}}/></span>}
           </button>
         })}
       </div>
