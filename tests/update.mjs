@@ -175,6 +175,8 @@ try {
   assert.deepEqual(JSON.parse(await raw(next)).kids[0].current.task,JSON.parse(final).kids[0].current.task)
   const q=JSON.parse(final).kids[0].current.task.q
   await next.locator('.choice').nth(q.correct).tap()
+  // Count only the explanation, excluding the automatic assignment on resume.
+  await next.evaluate(()=>window.played=[])
   await next.getByLabel('Přečíst vysvětlení').tap()
   await next.waitForFunction(()=>window.played.length>=2)
   assert.deepEqual(await next.evaluate(()=>window.played.slice(-2).map(p=>p.split('/')[2])),['en','cs'])

@@ -1,5 +1,6 @@
-import { audioLines, question } from '../src/questions.js'
-import { lessons, englishIntro, dispatches, followUps, finishPrompt } from '../src/content.js'
+import {mathRecordings} from '../src/spoken-task.js'
+import { audioLines, question, agents } from '../src/questions.js'
+import { lessons, beginnerWords, englishIntro, dispatches, followUps, finishPrompt } from '../src/content.js'
 import { execFileSync } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
 
@@ -24,6 +25,12 @@ for(const lesson of lessons.keys()) for(const grade of [1,3]) for(const subject 
     const q=question({subject,level,index,lesson,grade,seed:123})
     if(!/\d/.test(q.prompt)) czech.add(q.prompt)
   }
+}
+for(const line of mathRecordings())czech.add(line)
+for(const name of agents)czech.add(name.toLowerCase())
+for(const w of beginnerWords){
+  czech.add(w.name.toLowerCase())
+  czech.add('maluje '+w.object+'.')
 }
 for (const [lang, lines, path] of [['en', english, 'src/voice.json'], ['cs', czech, 'src/voice-cs.json']]) {
   const manifest={}

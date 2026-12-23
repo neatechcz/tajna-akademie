@@ -1,6 +1,7 @@
 import voices from './voice.json'
 import czech from './voice-cs.json'
 
+import {assignment} from './spoken-task'
 import {narration} from './narration'
 
 let current, context, sequence=0
@@ -10,9 +11,15 @@ export function silence(){
   window.speechSynthesis?.cancel()
 }
 export function speak(text,lang='cs-CZ',thenEnglish){
+  playQueue(text?narration(text,lang,thenEnglish):[])
+}
+export function speakAssignment(q,subject){
+  const queue=assignment(q,subject).map(text=>({text,lang:'cs-CZ'}))
+  if(subject==='en'&&q.audio)queue.push({text:q.audio,lang:'en-US'})
+  playQueue(queue)
+}
+function playQueue(queue){
   silence()
-  if(!text)return
-  const queue=narration(text,lang,thenEnglish)
   const id=sequence
   function next(){
     if(id!==sequence||!queue.length)return

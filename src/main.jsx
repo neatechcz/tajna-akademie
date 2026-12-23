@@ -6,7 +6,7 @@ import './style.css'
 import {lessons} from './content'
 import {recommend,difficulty,level,start,missionSession,segment,names,duration} from './progress'
 import {Resources,Sound,Avatar,Landscape,Pop,pad} from './ui'
-import {speak,silence,chime} from './sound'
+import {speak,silence,chime,speakAssignment} from './sound'
 import {Base,NotebookPage,Settings} from './family'
 import {Parents} from './parent-report'
 import {Training} from './training'
@@ -130,7 +130,13 @@ function App(){
     setPage('home')
   }
   const play=()=>{
-    start(k,index);if(f.sound)chime();save();go('training')
+    start(k,index)
+    save();go('training')
+    if(f.sound){
+      const {task,intro}=k.current
+      if(!intro&&task&&!task.solved&&(k.grade===1||task.ref.subject==='math'))speakAssignment(task.q,task.ref.subject)
+      else chime()
+    }
   }
   if(stale)return <main className="wrap training"><section className="gameBox">
     <h1>Hra pokračuje jinde</h1>

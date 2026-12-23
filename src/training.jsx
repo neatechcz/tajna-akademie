@@ -8,7 +8,7 @@ import {clock,Sound,Pop,Sprite,Fish,steps} from './ui'
 import {WordList} from './family'
 import {escapeRound} from './escape'
 import {Memory,Escape} from './games'
-import {chime,silence,speak} from './sound'
+import {chime,silence,speak,speakAssignment} from './sound'
 import './training.css'
 
 const welcome={
@@ -35,6 +35,7 @@ function Task({f,k,save,next}){
   const c=k.current,task=c.task
   const {q,ref,solved,tried,assisted}=task
   const read=(text,lang)=>{f.sound=true;save();speak(text,lang)}
+  const readAll=()=>{f.sound=true;save();speakAssignment(q,ref.subject)}
   const lang=ref.subject==='en'
   const {hint,example}=q
   const more=!lang&&tried.length>=2
@@ -71,9 +72,9 @@ function Task({f,k,save,next}){
       </span></span>
       <span>{difficulty[ref.level]}</span>
     </div>
-    <h1>{q.prompt} <button className="inlineVoice" aria-label="Přečíst otázku" onClick={()=>read(q.prompt)}><SpeakerHigh/></button></h1>
+    <h1>{q.prompt} <button className="inlineVoice" aria-label="Přečíst celé zadání" onClick={readAll}><SpeakerHigh/></button></h1>
     {q.text&&<div className={'questionText '+(short?'short':'')}>{q.skill==='Doplňování písmen'&&(solved||more)?q.text.replace('_',q.choices[q.correct]):q.text}
-      {ref.subject==='math'&&!short&&<button className="inlineVoice" aria-label="Přečíst příklad" onClick={()=>read(q.text)}><SpeakerHigh/></button>}
+      {ref.subject==='math'&&!short&&<button className="inlineVoice" aria-label="Přečíst příklad" onClick={readAll}><SpeakerHigh/></button>}
     </div>}
     {lang&&<button className="listen" onClick={()=>read(q.audio,'en-US')}>
       <SpeakerHigh size={30} weight="fill"/>{f.sound?'Přehrát znovu':'Přehrát anglicky'}
@@ -105,11 +106,7 @@ function beginStep(k,f){
   if(subject(k)==='escape'){c.minigame=escapeRound();return}
   c.task=freshTask(k)
   c.task.started=c.elapsed
-  if(f.sound){
-    if(c.task.q.skill==='Pořadí v angličtině')speak(c.task.q.prompt,'cs-CZ',c.task.q.audio)
-    else if(c.task.q.audio)speak(c.task.q.audio,'en-US')
-    else if(k.grade===1)speak(c.task.q.prompt)
-  }
+  if(f.sound&&(subject(k)!=='read'||k.grade===1))speakAssignment(c.task.q,subject(k))
 }
 function nextTask(k,f){
   silence()

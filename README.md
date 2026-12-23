@@ -44,7 +44,7 @@ Záloha do souboru je dostupná přes **Nabídka hráče → Nastavení a záloh
 
 ## Hlasy
 
-[Ukázka angličtiny](docs/ukazka-anglictiny.mp3) obsahuje tři slovíčka, pokyn, otázku a dvojici. Hlasy v MP3 byly vygenerovány předem pomocí [Supertonic 3](https://huggingface.co/Supertone/supertonic-3). F4 čte anglicky, F1 česky. Během hraní není potřeba model, placené rozhraní ani mikrofon. Pro proměnlivé české příklady a chybějící zvuky může hra použít hlas prohlížeče.
+[Ukázka angličtiny](docs/ukazka-anglictiny.mp3) obsahuje tři slovíčka, pokyn, otázku a dvojici. Hlasy v MP3 byly vygenerovány předem pomocí [Supertonic 3](https://huggingface.co/Supertone/supertonic-3). F4 čte anglicky, F1 česky. Během hraní není potřeba model, placené rozhraní ani mikrofon. [Ukázka českého zadání](docs/ukazka-zadani.mp3) obsahuje celou slovní úlohu a příklad na odčítání. Při zapnutém zvuku se matematika obou ročníků a čtení v první třídě přehrají automaticky. Reproduktor u otázky zopakuje celé zadání. U slovních úloh zazní nejprve všechny věty a pak otázka. U řad a rovnic zůstává neznámé číslo skryté. V angličtině zazní česká otázka i anglická nahrávka. Nápověda zůstává tichá. Pro delší texty čtení ve třetí třídě na vyžádání a pro případ nedostupné nahrávky může hra použít hlas prohlížeče.
 
 ## Aktualizace a obnova
 
@@ -69,6 +69,7 @@ Pro opakování rozšířeného auditu slouží následující příkazy.
 
 - `npm run test:scenes` ověří všech 48 ilustrací, animace i zobrazení při omezení pohybu.
 - `npm run test:content` ověří vzorek 216 000 zadání, rozvrhy, obtížnost a import záloh.
+- Při náhledu na portu 4777 ověří `npm run test:spoken` přehrávání celého zadání bez připojení, včetně opakování a přerušení. Podporuje `URL` a `WEBKIT=1`.
 - Při náhledu na portu 4777 ověří `npm run test:parents` rodičovský náhled bez ovládacích prvků, záznam chyb i nápověd a nezměněný postup po návratu. Podporuje `URL` a `WEBKIT=1`.
 - Při náhledu na portu 4777 ověří `npm run test:overview` přehled, stav částí v plánu, návrat k uložené otázce a pexesu, přepnutí hráče a opakování mise. Podporuje `URL` a `WEBKIT=1`.
 - Při zapnutém náhledu na portu 4777 spusť `npm run test:boundary` a `npm run test:campaign`. První kontroluje přerušení, nečinnost, blok bez odpovědi a poškozenou zálohu. Druhý projde všech šest misí s každým profilem. Oba testy podporují `URL` a `WEBKIT=1` a pracují s novými profily prohlížeče.

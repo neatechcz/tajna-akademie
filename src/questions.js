@@ -246,7 +246,7 @@ function arithmetic({grade, lesson, index, level}, random) {
   return {skill:minus?'Odčítání':'Sčítání',text,prompt,hint,explain,...numbers(answer)}
 }
 
-const agents = ['Ema','Ota','Tom','Eva','Ája','Pavel','Míla','Lída','Pepa','Míša']
+export const agents = ['Ema','Ota','Tom','Eva','Ája','Pavel','Míla','Lída','Pepa','Míša']
 function firstReading({lesson,level,index,seed},random) {
   const block = Math.floor(index/beginnerWords.length)
   const firstDeck = shuffled(beginnerWords,randomFor(seed+lesson*157))
