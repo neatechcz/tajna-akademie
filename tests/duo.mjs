@@ -8,6 +8,21 @@ const url=process.env.URL||pathToFileURL(resolve('dist/index.html')).href
 const browser=await chromium.launch({channel:process.env.CHROME||'chrome',headless:true})
 const page=await browser.newPage({viewport:{width:1024,height:810}})
 page.setDefaultTimeout(3800)
+await page.context().addInitScript(()=>{
+ if(!location.pathname.includes('/loupez/'))return
+ Object.defineProperty(globalThis,'Sardinka',{
+   configurable:true,
+   set(rules){
+     const tick=rules.tick
+     rules.tick=(state,dt,controls)=>{
+       tick(state,dt,controls)
+       globalThis.testPlayers=state.players.map(({x,y})=>({x,y}))
+       globalThis.testControls=controls
+     }
+     Object.defineProperty(globalThis,'Sardinka',{value:rules})
+   }
+ })
+})
 const errors=[]
 page.on('pageerror',err=>errors.push(err.message))
 try{
@@ -31,8 +46,25 @@ try{
  child.on('pageerror',e=>errors.push(e.message))
  await child.locator('#start').click()
  await child.locator('#board').waitFor()
+ await child.waitForFunction(()=>window.testPlayers)
+ const start=await child.evaluate(()=>window.testPlayers[0].x)
+ await child.keyboard.down('d')
+ await child.keyboard.down('ArrowDown')
+ await child.waitForFunction(x=>window.testPlayers[0].x>x+5&&window.testControls[1][1]===1,start)
+ await child.keyboard.up('d')
+ await child.keyboard.up('ArrowDown')
+ await child.waitForFunction(()=>window.testControls.every(control=>control.every(value=>value===0)))
+ const beforeLogicalKey=await child.evaluate(()=>window.testPlayers[0].x)
+ await child.evaluate(()=>window.dispatchEvent(new KeyboardEvent('keydown',{key:'d',code:'Unidentified'})))
+ await child.waitForFunction(x=>window.testPlayers[0].x>x+5,beforeLogicalKey,{timeout:1500})
+ await child.evaluate(()=>window.dispatchEvent(new KeyboardEvent('keyup',{key:'d',code:'Unidentified'})))
+ await child.waitForFunction(()=>window.testControls[0][0]===0)
+ await child.keyboard.down('f')
+ await child.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))
+ assert.equal(await child.evaluate(()=>window.testControls[0][0]),0)
+ await child.keyboard.up('f')
  const data=await page.evaluate(()=>JSON.parse(localStorage.getItem('sardinka.akademie.v1')))
  assert.deepEqual(data.kids.map(k=>[k.current,k.earned]),[[null,1],[null,1]])
  assert.deepEqual(errors,[])
- console.log('Both roles earn exactly one sardine and can start the original game locally')
+ console.log('Both roles earn exactly one sardine, can start the original game and use D to move right')
 }finally{await browser.close()}

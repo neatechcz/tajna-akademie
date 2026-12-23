@@ -1,3 +1,4 @@
+import {seal} from './parent-archive.js'
 import {storageKey,linkKey} from './storage.js'
 import {parseBackup} from './backup.js'
 import {newCode,cleanCode,vault} from './vault.js'
@@ -28,10 +29,44 @@ export function createCloud(store,progress,open=vault){
   let state={status:'empty'},record,link,remote,inFlight,timer,due=Infinity,again=false
   const listeners=new Set()
   let onApply=()=>{},canApply=()=>true
-  function notify(status){
-    state={status,stamp:link?.stamp,rev:link?.rev,remote:remote?.snapshot,
+  let copying=false,archiveError=false,checkedFamily
+  async function archivePolicy(api){
+    if(!link.rev||checkedFamily===link.code||!api.archive)return
+    const saved=link
+    let policy
+    try{policy=await api.archive('policy',link.rev)}catch{return}
+    check()
+    if(saved!==link)return
+    if(policy.managed){
+      const enabled=policy.copied!==-1
+      if(link.archive!==enabled||link.managed!==enabled||link.copied!==policy.copied)
+        setLink({...link,archive:enabled,managed:enabled,copied:policy.copied})
+    }else if(link.managed)setLink({...link,archive:false,managed:false,copied:undefined})
+    checkedFamily=link.code
+  }
+  async function copyArchive(){
+    if(copying||!link?.archive||link.copied===link.rev||link.paused||!link.base)return
+    copying=true
+    const saved=link
+    try{
+      const data=await seal(saved.base,saved.rev,saved.stamp)
+      check()
+      if(link!==saved)return
+      await (await open(saved.code)).archive(saved.managed?'auto':'update',saved.rev,data)
+      if(link===saved)setLink({...saved,copied:saved.rev})
+      archiveError=false
+    }catch{archiveError=true;checkedFamily=undefined}
+    finally{
+      copying=false
+      if(link===saved||link?.copied===saved.rev)notify(state.status,false)
+      else if(state.status==='saved')void copyArchive()
+    }
+  }
+  function notify(status,copy=true){
+    state={status,archive:!!link?.archive,copied:link?.copied,archiveError,stamp:link?.stamp,rev:link?.rev,remote:remote?.snapshot,
       remoteTime:remote?.stamp,paused:!!link?.paused}
     for(const fn of listeners)fn()
+    if(copy&&status==='saved')void copyArchive()
   }
   function check(){
     if(progress.changed()||record!==store.getItem(linkKey))throw Error('stale')
@@ -111,6 +146,8 @@ export function createCloud(store,progress,open=vault){
     }
     const api=await open(link.code)
     check()
+    await archivePolicy(api)
+    check()
     if(!game||equalGame(game,link.base)){
       const row=await api.read(game?link.rev:0)
       check()
@@ -162,6 +199,20 @@ export function createCloud(store,progress,open=vault){
     changed(delay){
       if(state.status==='saved'||state.status==='empty')notify('pending')
       schedule(delay)
+    },
+    async setArchive(enabled){
+      await idle()
+      const saved=link
+      if(!saved?.rev||enabled&&(saved.paused||!saved.base||state.status!=='saved'))throw Error('waiting')
+      const api=await open(saved.code)
+      const data=enabled?await seal(saved.base,saved.rev,saved.stamp):undefined
+      check()
+      if(link!==saved)throw Error('stale')
+      await api.archive(enabled?'on':'off',saved.rev,data)
+      if(link?.code!==saved.code)throw Error('stale')
+      setLink({...link,archive:enabled,managed:false,copied:enabled?saved.rev:undefined})
+      archiveError=false
+      notify(state.status)
     },
     async preview(input){
       const code=cleanCode(input)

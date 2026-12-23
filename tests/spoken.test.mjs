@@ -12,14 +12,15 @@ test('word problems read every sentence before the question, without hints or so
   assert.deepEqual(math('Máš 1 minci. Najdeš 4 mince.','Kolik mincí máš celkem?'),
     ['Máš jednu minci.','Najdeš čtyři mince.','Kolik mincí máš celkem?'])
   assert.deepEqual(math('Na trhu máš 327 mincí. Za jablko zaplatíš 104 mincí. Pak najdeš 21 mincí.','Kolik mincí ti zbude?'),
-    ['Na trhu máš','tři sta','dvacet','sedm','mincí.','Za jablko zaplatíš','sto','čtyři','mincí.','Pak najdeš','dvacet','jeden','mincí.','Kolik mincí ti zbude?'])
+    ['Na trhu máš','tři sta dvacet sedm','mincí.','Za jablko zaplatíš','sto čtyři','mincí.','Pak najdeš','dvacet jeden','mincí.','Kolik mincí ti zbude?'])
 })
 test('spoken operations, missing numbers, sequences and comparison choices',()=>{
-  assert.deepEqual(math('7 − 2 = ?'),['Vypočítej kód.','sedm','mínus','dva'])
-  assert.deepEqual(math('5 + ? = 11','Které číslo chybí?'),['Které číslo chybí?','pět','plus','neznámé číslo','se rovná','jedenáct'])
+  assert.deepEqual(math('7 − 2 = ?'),['Vypočítej kód.','sedm mínus dva'])
+  assert.deepEqual(math('5 + ? = 11','Které číslo chybí?'),['Které číslo chybí?','pět plus neznámé číslo se rovná jedenáct'])
   assert.deepEqual(math('5,  ?,  3,  2').slice(1),['pět','neznámé číslo','tři','dva'])
-  assert.deepEqual(math('42 : 7 = ?').slice(1),['čtyřicet','dva','děleno','sedm'])
-  assert.deepEqual(math('8 × 10 = ?').slice(1),['osm','krát','deset'])
+  assert.deepEqual(math('42 : 7 = ?').slice(1),['čtyřicet dva děleno sedm'])
+  assert.deepEqual(math('8 × 10 = ?').slice(1),['osm krát deset'])
+  assert.deepEqual(math('327 − 104 = ?').slice(1),['tři sta dvacet sedm','mínus','sto čtyři'])
   assert.deepEqual(assignment({skill:'Porovnávání čísel',prompt:'Které číslo je největší?',choices:['5','8','3']},'math'),
     ['Které číslo je největší?','pět','osm','tři'])
 })
@@ -30,7 +31,7 @@ test('all generated math and first grade reading prompts have recorded parts acr
       const lines=assignment(q,subject)
       assert.ok(lines.includes(q.prompt))
       assert.ok(!lines.includes(q.hint))
-      if(subject==='math')assert.ok(lines.length>=3)
+      if(subject==='math')assert.ok(lines.length>=2)
       for(const line of lines)assert.ok(cs[line],JSON.stringify({line,q}))
     }
 })

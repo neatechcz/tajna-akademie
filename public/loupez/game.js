@@ -621,22 +621,29 @@
     updateFullscreenButtons();
   }
 
+  function controlCode(event) {
+    // Some keyboard events report the character without a usable physical code.
+    const logical = event.key.length === 1 ? `Key${event.key.toUpperCase()}` : event.key;
+    return controlKeys.has(logical) ? logical : event.code;
+  }
+
   window.addEventListener("keydown", event => {
     if (screen !== "play" || fullscreenHelp?.open) return;
-    if (event.code === "Escape" && !event.repeat) {
+    const code = controlCode(event);
+    if ((code === "Escape" || event.key === "Escape") && !event.repeat) {
       event.preventDefault();
       setPause(!paused);
       return;
     }
-    if (paused || !controlKeys.has(event.code) || event.target instanceof HTMLButtonElement) return;
+    if (paused || !controlKeys.has(code) || event.target instanceof HTMLButtonElement) return;
     event.preventDefault();
-    pressed.add(event.code);
+    pressed.add(code);
     if (event.repeat) return;
-    const index = players.findIndex(player => player.code === event.code);
+    const index = players.findIndex(player => player.code === code);
     if (index < 0) return;
     useAction(index);
   });
-  window.addEventListener("keyup", event => pressed.delete(event.code));
+  window.addEventListener("keyup", event => pressed.delete(controlCode(event)));
   window.addEventListener("blur", () => setPause(true));
   touchPortrait.addEventListener("change", ({ matches }) => {
     if (matches) setPause(true);

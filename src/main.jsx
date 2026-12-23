@@ -170,7 +170,7 @@ function App(){
       {page==='home'&&<Missions {...props} index={index} select={select} play={play}/>}
       {page==='base'&&<Base {...props}/>}
       {page==='notebook'&&<NotebookPage {...props}/>}
-      {page==='parents'&&<Parents kids={f.kids}/>}
+      {page==='parents'&&<Parents kids={f.kids} cloud={cloud}/>}
       {page==='settings'&&<Settings {...props} cloud={cloud} pickPlayer={pickPlayer} before={progress.before} ready={ready}/>}
     </main>
     <footer className="voiceNote">Hlasy v nahrávkách vytvořila umělá inteligence.</footer>

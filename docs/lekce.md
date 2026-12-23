@@ -33,17 +33,17 @@ Učivo měň ideálně mezi výpravami. Už uložené odkazy na opakování prac
 
 ## Příprava hlasů
 
-Nahrávky vytváří místně [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) s [licencí OpenRAIL-M](https://huggingface.co/Supertone/supertonic-3/blob/main/LICENSE). U nahrávek zachovej sdělení o syntetických hlasech. Vydává se hotové audio. Model zůstává u tvůrce lekcí.
+Anglické nahrávky vytváří místně [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) s [licencí OpenRAIL-M](https://huggingface.co/Supertone/supertonic-3/blob/main/LICENSE). Pro češtinu slouží [Piper, hlas Jirka medium](https://huggingface.co/rhasspy/piper-voices/tree/main/cs/cs_CZ/jirka/medium) trénovaný z českých nahrávek s licencí CC0. U nahrávek zachovej sdělení o syntetických hlasech. Vydává se hotové audio. Modely zůstávají u tvůrce lekcí.
 
 Před prvním generováním potřebuješ nástroje uv a FFmpeg s podporou libmp3lame. Při prvním běhu se stáhne model. Pro běžné sestavení hry ze stávajících MP3 není Python ani stažení modelu potřeba.
 
 ```sh
 uv venv --python 3.12 test-results/tts/env
-uv pip install --python test-results/tts/env/bin/python supertonic==1.3.1
+uv pip install --python test-results/tts/env/bin/python supertonic==1.3.1 piper-tts==1.9.2
 npm run voices
 ```
 
-Hlas F4 používá pro angličtinu tempo 0,87 s krátkou pauzou před druhým krokem. Česká část používá hlas F1 s tempem 1,01. Pro jiný pokus použij například `npm run voices -- --lang en --line "fish" --seed 1`. Příkaz `npm run voices -- --all` přegeneruje obě sady. Při vlastní instalaci nastav cestu k Pythonu v proměnné `TTS_PYTHON`. Jednotlivé MP3 jsou v adresářích `public/sounds/en` a `public/sounds/cs`. Pro vysvětlení po správné odpovědi kombinuje `src/narration.js` anglické a české úseky.
+Hlas F4 používá pro angličtinu tempo 0,87 s krátkou pauzou před druhým krokem. Český hlas Jirka má parametr délky řeči 0,86 a krátké mezery mezi nahrávkami. Celá čísla do 500 a běžné malé příklady se generují jako souvislé úseky. Pro jiný anglický pokus použij například `npm run voices -- --lang en --line "fish" --seed 1`. Příkaz `npm run voices -- --lang cs --all` přegeneruje češtinu, `npm run voices -- --all` obě sady. Při vlastní instalaci nastav cestu k Pythonu v proměnné `TTS_PYTHON`. Jednotlivé MP3 jsou v adresářích `public/sounds/en` a `public/sounds/cs`. Pro vysvětlení po správné odpovědi kombinuje `src/narration.js` anglické a české úseky.
 
 Novou verzi ověř pro oba ročníky. Při větší změně obsahu si v rodičovském přehledu nejprve ulož zálohu do souboru.
 

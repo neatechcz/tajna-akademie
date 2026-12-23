@@ -18,13 +18,24 @@ export function createWorker(dir) {
       ;(tracks[lang]??=[]).push([name,bytes])
     } else assets.push({name,hash:digest(bytes)})
   }
-  // Two background requests instead of hundreds. Individual files also work immediately
-  // on the first visit, in a browser without a worker, and from an extracted ZIP.
+  // Bundle recordings into a few background requests below the hosting asset limit.
+  // Individual recordings still work on the first visit and from an extracted ZIP.
+  const maxPackBytes=24*1024*1024
   for(const [lang,entries] of Object.entries(tracks)){
-    const name='sounds/'+lang+'.pack'
-    const bytes=Buffer.concat(entries.map(([,data])=>data))
-    writeFileSync(join(dir,name),bytes)
-    assets.push({name,hash:digest(bytes),tracks:entries.map(([path,data])=>[path,data.length])})
+    let batch=[], size=0, index=1
+    const writePack=()=>{
+      const name='sounds/'+lang+(index===1?'':'-'+index)+'.pack'
+      const bytes=Buffer.concat(batch.map(([,data])=>data))
+      writeFileSync(join(dir,name),bytes)
+      assets.push({name,hash:digest(bytes),tracks:batch.map(([path,data])=>[path,data.length])})
+      batch=[];size=0;index++
+    }
+    for(const entry of entries){
+      const length=entry[1].length
+      if(batch.length&&size+length>maxPackBytes)writePack()
+      batch.push(entry);size+=length
+    }
+    if(batch.length)writePack()
   }
   const build=revision(template+JSON.stringify(assets))
   for(const {name} of assets.filter(item=>item.name.endsWith('.html'))){

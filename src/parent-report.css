@@ -117,3 +117,6 @@ p.focusAdvice{color:#e2edff;margin-top:8px}
     .reportLocation.full{align-content:center}
   }
 }
+.parentReadout .archivePanel{margin:0 0 18px;padding:18px;display:grid;gap:10px}
+.archivePanel p,.archivePanel h2{margin:0;line-height:1.45}
+.archivePanel .secondary{justify-self:start;white-space:normal;height:auto;min-height:44px}

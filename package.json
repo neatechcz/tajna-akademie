@@ -21,7 +21,8 @@
     "test:cloud": "node tests/cloud.mjs",
     "test:cloud-play": "node tests/cloud-play.mjs",
     "test:scenes": "node tests/scenes.mjs",
-    "gallery": "node scripts/clue-gallery.mjs"
+    "gallery": "node scripts/clue-gallery.mjs",
+    "vysledky": "node scripts/results.mjs"
   },
   "dependencies": {
     "@fontsource-variable/nunito": "^5.3.1",

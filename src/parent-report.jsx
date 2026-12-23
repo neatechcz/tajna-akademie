@@ -178,7 +178,29 @@ function Skills({k,report}){
   </>
 }
 
-export function Parents({kids}){
+function Archive({cloud}){
+  const s=React.useSyncExternalStore(cloud.subscribe,cloud.snapshot)
+  const [busy,lock]=React.useState(false),[error,tell]=React.useState('')
+  async function change(){
+    lock(true)
+    tell('')
+    try{await cloud.setArchive(!s.archive)}
+    catch{tell('Změnu se nepodařilo potvrdit. Zkontrolujte připojení a zkuste to znovu.')}
+    finally{lock(false)}
+  }
+  const ready=s.status==='saved'&&s.rev
+  return <section className="panel detailPanel archivePanel">
+    <h2>Rodinný archiv na Macu</h2>
+    <p>Jen pro rodinu Václava Soukupa. Po zapnutí bude toto zařízení automaticky sdílet dosavadní i nové výsledky obou hráčů včetně jmen a odpovědí s Václavem Soukupem a jeho asistentem Codex pro rozbor učení.</p>
+    <p role="status">{error||(s.archive?
+      (s.paused?'Přenos je pozastaven.':s.archiveError?'Přenos se zopakuje při další synchronizaci.':s.copied===s.rev?'Šifrovaná kopie je připravena ke stažení na Mac.':'Čeká se na odeslání nové kopie.'):
+      ready?'Sdílení je vypnuté.':'Nejdřív je potřeba dokončit rodinnou zálohu online.')}</p>
+    {s.archive&&<p>Vypnutím odstraníte sdílenou kopii ze serveru. Dříve stažené soubory na Macu zůstanou.</p>}
+    <button className="secondary" disabled={busy||(!s.archive&&!ready)} onClick={change}>{busy?'Ukládám…':s.archive?'Vypnout sdílení':'Povolit sdílení s Macem'}</button>
+  </section>
+}
+
+export function Parents({kids,cloud}){
   const days=Array.from({length:7},(_,i)=>sinceDay(7-i))
   const players=kids.map((k,i)=>({k,i,report:learningReport(k),daily:days.map(day=>k.history.find(h=>h.day===day))}))
   const peak=Math.max(1,...players.flatMap(p=>p.daily.map(d=>d?.total||0)))
@@ -189,6 +211,7 @@ export function Parents({kids}){
     </section>)}</div>
   return <div className="parentReadout">
     <div className="sectionTitle"><h1>Pro rodiče</h1></div>
+    {cloud&&<Archive cloud={cloud}/>}
     <div className="comparison">{players.map(p=><Summary key={p.i} {...p}/>)}</div>
     <div className="titleRow"><h2><ChartBar/>Jak probíhal týden</h2><p>Samostatně vyřešené úkoly z celkového počtu v každém dni.</p></div>
     {pair(({daily})=><WeekChart {...{daily,days,peak}}/>)}

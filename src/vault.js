@@ -9,7 +9,7 @@ export function cleanCode(text){
   if(!/^[a-f0-9]{32}$/.test(code))throw Error('code')
   return code
 }
-function base64(bytes){
+export function base64(bytes){
   let s=''
   for(let i=0;i<bytes.length;i+=8192)s+=String.fromCharCode(...bytes.subarray(i,i+8192))
   return btoa(s)
@@ -41,6 +41,7 @@ export async function vault(input,transport=fetch){
     }finally{clearTimeout(timer)}
   }
   return {
+    archive:(mode,rev,data)=>send('archive-'+mode,rev,data),
     async read(rev=0){
       const row=await send('read',rev)
       if(row.rev===rev)return null
