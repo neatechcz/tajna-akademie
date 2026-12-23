@@ -40,7 +40,7 @@ function Task({f,k,save,next}){
   const readAll=()=>{f.sound=true;save();speakAssignment(q,ref.subject)}
   const lang=ref.subject==='en'
   const {hint,example}=q
-  const more=!lang&&tried.length>=2
+  const more=k.grade===1&&!lang&&tried.length>=2
   const feedback=solved?q.explain:more?'Správnou možnost jsem ti označil. '+q.explain:hint
   const reveal=()=>{
     silence()
@@ -88,7 +88,7 @@ function Task({f,k,save,next}){
       </button>
     })}</div>
     <div className={'feedback '+(solved?'success':'')} aria-live="polite">
-        {lang&&assisted&&!solved?<VisualClue q={q} settings={ref} misses={tried.length}/>:
+        {lang&&assisted&&!solved?<VisualClue q={q} settings={{...ref,grade:k.grade}} misses={tried.length}/>:
         solved||assisted?<div><strong>{solved?(assisted?'A je to! +2 XP':'Správně! +5 XP')+(c.total%5===0?' a 1 sardinka':''):more?'Řešení':'Nápověda'}</strong>
         <p>{feedback} {!solved&&!more&&example&&<b className="hintExample">{example}</b>}
           {solved&&!reading&&<button className="inlineVoice" aria-label="Přečíst vysvětlení" onClick={()=>read(q.explain)}><SpeakerHigh size={19}/></button>}

@@ -7,6 +7,8 @@ import {createHash} from 'node:crypto'
 import assert from 'node:assert/strict'
 import {englishHelp} from '../src/questions.js'
 import {clues} from '../src/content.js'
+import {family,start} from '../src/progress.js'
+import {freshTask} from '../src/tasks.js'
 import {storageKey} from '../src/storage.js'
 const en=JSON.parse(readFileSync('src/voice.json'))
 const engine=process.env.WEBKIT?webkit:chromium
@@ -26,6 +28,10 @@ const quiet=async action=>{
   assert.deepEqual(await voiceCalls(),before,'hint started a voice')
   assert.equal(await page.locator('.feedback button.inlineVoice').count(),0)
   assert.equal(await page.locator('.feedback p[lang=en]').count(),1)
+  if((await active()).grade===3){
+    assert.equal(await page.locator('.feedback :is(button,svg,img,video,audio,canvas,.clueStage)').count(),0)
+    assert.equal(await page.locator('.feedback').evaluate(el=>el.getAnimations({subtree:true}).length),0)
+  }
 }
 const checkAudio=async file=>{
   await page.waitForFunction(path=>window.played.at(-1)?.endsWith(path),file.slice(1))
@@ -89,9 +95,9 @@ try{
       assert.equal(await page.locator('.clueStage').count(),0)
       await quiet(()=>tap('Nápověda'))
       const art=page.locator('.clueStage > svg')
-      assert.equal(await art.count(),1)
-      assert.equal((await art.getAttribute('viewBox'))!=='0 0 160 104',q.choices.every(v=>/\p{Extended_Pictographic}/u.test(v)))
-      if(!i){
+      assert.equal(await art.count(),grade===1?1:0)
+      if(grade===1)assert.equal((await art.getAttribute('viewBox'))!=='0 0 160 104',q.choices.every(v=>/\p{Extended_Pictographic}/u.test(v)))
+      if(!i&&grade===1){
         const earlier=await active()
         const previous=await art.elementHandle()
         await quiet(()=>tap('Přehrát animaci znovu'))
@@ -100,6 +106,8 @@ try{
         const later=await active()
         assert.deepEqual(later.current.task,earlier.current.task)
         assert.deepEqual([later.xp,later.fish],[earlier.xp,earlier.fish])
+      }
+      if(!i){
         for(const [width,height] of [[320,640],[390,844],[1024,768],[1180,820],[820,1180]]){
           await page.setViewportSize({width,height})
           assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
@@ -120,7 +128,7 @@ try{
         assert.equal(await page.locator('.feedback strong').innerText(),'Další nápověda')
         assert.equal(await page.locator('.feedback p').innerText(),englishHelp(q,ref,2).hint)
         assert.equal(await page.locator('.choice.right').count(),0)
-        assert.equal(await art.getAttribute('viewBox'),'0 0 160 104')
+        if(grade===1)assert.equal(await art.getAttribute('viewBox'),'0 0 160 104')
       }
       await page.locator('.choice').nth(q.correct).tap()
       assert.equal(await page.locator('.clueStage').count(),0)
@@ -132,7 +140,31 @@ try{
     assert.equal((await active()).xp,16)
     await tap('Pozastavit')
     await tap('Uložit a odejít')
-    console.log('Grade',grade,'eight distinct tasks, silent animated English hints, replay, mobile and tablet layouts, corrections, memory and points OK')
+    console.log('Grade',grade,grade===1?'animated hints':'text-only hints','eight tasks, replay, mobile and tablet layouts, corrections, memory and points OK')
+  }
+  for(const [subject,elapsed] of [['math',864],['read',1244]]){
+    const f=family(),kid=f.kids[1]
+    f.active=1
+    start(kid,0)
+    const c=kid.current
+    Object.assign(c,{elapsed,seed:911,total:12,counts:{en:8,math:4,read:0},intro:false})
+    c.task=freshTask(kid)
+    assert.equal(c.task.ref.subject,subject)
+    const {q}=c.task
+    await page.evaluate(([key,raw])=>localStorage.setItem(key,raw),[storageKey,JSON.stringify(f)])
+    await page.reload({waitUntil:'domcontentloaded'})
+    await tap('Pokračovat')
+    await page.locator('.choice').first().waitFor()
+    const before=await voiceCalls()
+    await tap('Nápověda')
+    for(const offset of [1,2]){
+      await page.locator('.choice').nth((q.correct+offset)%q.choices.length).tap()
+      assert.equal(await page.locator('.feedback p').innerText(),q.hint)
+      assert.equal(await page.locator('.feedback :is(button,img,svg),.choice.right').count(),0)
+    }
+    assert.deepEqual(await voiceCalls(),before)
+    await tap('Pozastavit')
+    console.log('Grade 3',subject,'text only after two errors OK')
   }
   assert.deepEqual(errors,[])
 } finally{await browser.close()}

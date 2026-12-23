@@ -32,6 +32,10 @@ export function VisualClue({q,settings,misses}){
       element.scrollIntoView({block:'nearest'})
     }
   },[extra])
+  if(settings.grade===3)return <div ref={ref}>
+    <strong>{extra?'Další nápověda':'Nápověda'}</strong>
+    <p lang="en">{hint}</p>
+  </div>
   return <div className="visualClue" ref={ref}>
     <Picture key={q.word+extra} word={q.word} detail={detail}/>
     <div className="clueCopy">
